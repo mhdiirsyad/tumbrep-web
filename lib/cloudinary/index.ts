@@ -1,4 +1,4 @@
-import { v2 as cloudinary, UploadApiResponse } from 'cloudinary'
+import { v2 as cloudinary, DeleteApiResponse, UploadApiResponse } from 'cloudinary'
 
 cloudinary.config({
     api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
@@ -24,4 +24,13 @@ export async function uploadFile(file: File, folder: string='asset_desa') : Prom
 
         uploadStream.end(buffer)
     })
+}
+
+export async function deleteFile(image_url: string) {
+    // https://res.cloudinary.com/<cloud>/image/upload/v123/products/abc.webp -> products/abc
+    const match = image_url.match(/\/upload\/(?:v\d+\/)?(.+)\.\w+$/)
+    if (match) {
+        const deletedFile = await cloudinary.uploader.destroy(match[1], {invalidate: true}) as DeleteApiResponse
+        return deletedFile.message // 'ok' | 'not found'
+    }
 }

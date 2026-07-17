@@ -3,7 +3,7 @@ import { store } from "./store";
 
 export const product = pgTable('product', {
     id: serial('id').primaryKey(),
-    storeId: integer('id').references(() => store.id, {onDelete: 'cascade'}).notNull(),
+    storeId: integer('store_id').references(() => store.id, {onDelete: 'cascade'}).notNull(),
     name: text('name').notNull(),
     description: text('description'),
     price: integer('price').notNull(),
