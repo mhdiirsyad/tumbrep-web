@@ -1,8 +1,8 @@
 'use server'
 
-import { db } from "@/db";
+import { db } from "@/lib/db";
 import { createClient } from "../supabase/server";
-import { mapMarker, store } from "@/db/schema";
+import { mapMarker, store } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { uploadFile } from "../cloudinary";
 import { revalidatePath } from "next/cache";

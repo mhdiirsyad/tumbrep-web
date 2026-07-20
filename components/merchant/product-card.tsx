@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { deleteProduct } from '@/lib/actions/product.action';
-import { Product } from '@/db/schema/product';
+import { Product } from '@/lib/db/schema/product';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -29,6 +30,8 @@ export default function ProductCard({ product }: { product: Product }) {
           src={product.imageUrl}
           alt={product.name}
           fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          quality={75}
           loading="eager"
           className="object-cover"
         />
@@ -43,7 +46,9 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
 
         <div className="mt-auto pt-4 flex gap-2">
-          <Button variant="outline" size="sm">Edit</Button>
+          <Link href={`/merchant/catalog/${product.id}/edit`}>
+            <Button variant="outline" size="sm">Edit</Button>
+          </Link>
           <Dialog>
             <DialogTrigger asChild>
               <Button variant="destructive" size="sm">

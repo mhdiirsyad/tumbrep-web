@@ -1,4 +1,4 @@
-import AddProductForm from "@/components/merchant/add-product-form";
+import AddProductForm from "@/components/merchant/product-form";
 import { checkUserStore } from "@/lib/actions/store.action";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";

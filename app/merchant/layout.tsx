@@ -1,89 +1,12 @@
-// import { Avatar, AvatarImage } from "@/components/ui/avatar";
-// import { NavigationMenu, NavigationMenuItem, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
-// import { checkUserStore } from "@/lib/actions/store.action";
-// import { HomeIcon, Package } from "lucide-react";
-// import Link from "next/link";
-// import { redirect } from "next/navigation";
-// import { ReactNode } from "react";
-
-// export default async function MerchantLayout({children}: {children: ReactNode}) {
-//     const {isAuth, store} = await checkUserStore()
-//     if(!isAuth) redirect('/auth/login')
-//     return (
-//         <div className="flex w-full min-h-screen bg-gray-50">
-//             {/* Sidebar Navigation */}
-//             {/* <aside className="w-64 bg-white border-r flex flex-col">
-//                 <div className="p-6 border-b">
-//                 <h2 className="font-bold text-lg text-blue-600 flex items-center gap-2">
-//                     <Store className="w-5 h-5" />
-//                     Portal UMKM
-//                 </h2>
-//                 </div>
-                
-//                 <nav className="flex-1 p-4 space-y-2">
-//                 <Link 
-//                     href="/merchant/dashboard" 
-//                     className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-//                 >
-//                     <LayoutDashboard className="w-4 h-4" />
-//                     Beranda
-//                 </Link>
-                
-//                 {/* Menu Produk hanya aktif jika sudah memiliki toko */}
-//                 {/* {store && (
-//                     <Link 
-//                     href="/merchant/produk" 
-//                     className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
-//                     >
-//                     <Package className="w-4 h-4" />
-//                     Katalog Produk
-//                     </Link>
-//                 )}
-//                 </nav>
-
-//                 <div className="p-4 border-t">
-//                 <button className="flex items-center gap-3 px-3 py-2 w-full text-left rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-//                     <LogOut className="w-4 h-4" />
-//                     Keluar Akun
-//                 </button>
-//                 </div> */}
-//             {/* </aside> */} 
-
-//             {/* Main Content Area */}
-//             <main className="flex-1 overflow-y-auto p-8">
-//                 {children}
-//             </main>
-//             <div className="fixed bottom-0 inset-x-0 w-full bg-white border-t p-4 flex justify-center items-center">
-//                 <NavigationMenu className="w-full max-w-none justify-center">
-//                     <NavigationMenuList className="flex w-full flex-1 justify-between items-center gap-4 min-w-100 p-2">
-//                         <NavigationMenuItem className="flex flex-col items-center">
-//                             <HomeIcon className="w-6 h-6" />
-//                             <Link href="/merchant/dashboard" className="text-sm">
-//                                 Beranda 
-//                             </Link>
-//                         </NavigationMenuItem>
-//                         <NavigationMenuItem className="flex flex-col items-center">
-//                             <Package className="w-6 h-6" />
-//                             <Link href="/merchant/catalog" className="text-sm">Katalog</Link>
-//                         </NavigationMenuItem>
-//                         <NavigationMenuItem className="flex flex-col items-center">
-//                             <NavigationMenuTrigger>
-//                                 <Avatar>
-//                                     <AvatarImage src={store?.profile || '/default-profile.png'} alt='Profile' />
-//                                 </Avatar>
-//                             </NavigationMenuTrigger>    
-//                         </NavigationMenuItem>
-//                     </NavigationMenuList>
-//                 </NavigationMenu>
-//             </div>
-//         </div>
-//     )
-// }
 import Link from 'next/link';
 import { Package, LayoutDashboard, User } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { checkUserStore } from '@/lib/actions/store.action';
 
+export const metadata = {
+  title: "Tumbrep | Merchant",
+  description: "Portal Merchant Tumbrep",
+}
 export default async function MerchantLayout({
   children,
 }: {

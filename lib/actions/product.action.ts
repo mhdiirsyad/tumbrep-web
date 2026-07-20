@@ -1,8 +1,7 @@
 'use server'
-
-import { db } from "@/db"
+import { db } from "@/lib/db"
 import { checkUserStore } from "./store.action"
-import { product } from "@/db/schema"
+import { product, store } from "@/lib/db/schema"
 import { and, desc, DrizzleError, eq } from "drizzle-orm"
 import { uploadFile, deleteFile } from "../cloudinary"
 import { revalidatePath } from "next/cache"
@@ -82,31 +81,39 @@ export async function updateProduct(productId: number, formData: FormData) {
         const price = Number(formData.get('price'))
         const imageFile = formData.get('image') as File
 
-        if(!name || !description || !price || imageFile.size === 0) {
+        if(!name || !description || !price) {
             throw new Error('Data Produk tidak lengkap')
         }
 
-        if(imageFile.size > FILE_SIZE) {
+        if(imageFile && imageFile.size > FILE_SIZE) {
             throw new Error('Gambar terlalu besar, maksimal 1MB')
         }
 
-        const uploadResult = await uploadFile(imageFile, 'products')
-        const imageUrl = uploadResult.secure_url
+        // Gambar baru opsional saat edit: kosong = pertahankan gambar lama
+        const hasNewImage = imageFile && imageFile.size > 0
+        let imageUrl: string | undefined
+        let oldImageUrl: string | undefined
 
-        const [old] = await db.select({ imageUrl: product.imageUrl })
-            .from(product)
-            .where(eq(product.id, productId))
+        if (hasNewImage) {
+            const [old] = await db.select({ imageUrl: product.imageUrl })
+                .from(product)
+                .where(eq(product.id, productId))
+            oldImageUrl = old?.imageUrl
+
+            const uploadResult = await uploadFile(imageFile, 'products')
+            imageUrl = uploadResult.secure_url
+        }
 
         await db.update(product).set({
             name,
             price,
             description,
-            imageUrl
+            ...(imageUrl ? { imageUrl } : {})
         }).where(eq(product.id, productId))
 
         // Hapus gambar lama agar tidak jadi orphan
-        if (old?.imageUrl) {
-            await deleteFile(old.imageUrl).catch(() => {})
+        if (hasNewImage && oldImageUrl) {
+            await deleteFile(oldImageUrl).catch(() => {})
         }
 
         revalidatePath('/merchant/catalog')
@@ -119,9 +126,9 @@ export async function updateProduct(productId: number, formData: FormData) {
 
 export async function getMerchantProduct(productId: number) {
     const {isAuth, store} = await checkUserStore()
-    if (!isAuth || !store) return {success: false, data: []}
+    if (!isAuth || !store) return {success: false, data: null}
 
-    const storeProduct = await db.select()
+    const [storeProduct] = await db.select()
         .from(product)
         .where(and(
             eq(product.storeId, store.id), 
@@ -129,4 +136,37 @@ export async function getMerchantProduct(productId: number) {
         )).orderBy(desc(product.createdAt))
 
     return {success: true, data: storeProduct, storeId: store.id}
+}
+
+export async function getPublicProducts() {
+    try {
+        const products = await db.select({
+            product,
+            store
+        }).from(product)
+        .innerJoin(store, eq(product.storeId, store.id))
+
+        return {success: true, products}
+    } catch (e) {
+        const err = e as Error
+        return {success: false, error: err.message || 'Katalog masih kosong'}
+    }
+}
+
+export async function getPublicProduct(productId: number) {
+    try {
+        const [selectedProduct] = await db.select({
+            product: product,
+            store: store
+        }).from(product)
+        .innerJoin(store, eq(product.storeId, store.id))
+        .where(eq(product.id, productId))
+        .limit(1)
+
+        if(!selectedProduct) return null
+        return {success: true, product: selectedProduct}
+    } catch (e) {
+        const err = e as Error
+        return {success: false, error: err.message || 'Produk tidak ditemukan'}
+    }
 }

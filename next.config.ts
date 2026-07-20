@@ -5,7 +5,12 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.0.100'],
   images: {
     remotePatterns: [
-      {hostname: 'res.cloudinary.com',}
+      {
+        hostname: 'res.cloudinary.com',
+      },
+      {
+        hostname: 'lh3.googleusercontent.com'
+      }
     ]
   },
 };
