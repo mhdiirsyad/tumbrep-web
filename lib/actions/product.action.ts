@@ -2,7 +2,7 @@
 import { db } from "@/lib/db"
 import { checkUserStore } from "./store.action"
 import { product, store } from "@/lib/db/schema"
-import { and, desc, DrizzleError, eq } from "drizzle-orm"
+import { and, desc, DrizzleError, eq, like } from "drizzle-orm"
 import { uploadFile, deleteFile } from "../cloudinary"
 import { revalidatePath } from "next/cache"
 
@@ -57,9 +57,22 @@ export async function addProduct(formData: FormData, storeId: number) {
 
 export async function deleteProduct(productId: number) {
     try {
+        // Otorisasi: hanya pemilik toko yang boleh menghapus produknya
+        const { isAuth, store } = await checkUserStore()
+        if (!isAuth || !store) {
+            throw new Error('Tidak memiliki akses')
+        }
+
         const [deleted] = await db.delete(product)
-            .where(eq(product.id, productId))
+            .where(and(
+                eq(product.id, productId),
+                eq(product.storeId, store.id)
+            ))
             .returning({ imageUrl: product.imageUrl })
+
+        if (!deleted) {
+            throw new Error('Produk tidak ditemukan')
+        }
 
         // Hapus gambar di Cloudinary agar tidak jadi orphan
         if (deleted?.imageUrl) {
@@ -76,6 +89,9 @@ export async function deleteProduct(productId: number) {
 
 export async function updateProduct(productId: number, formData: FormData) {
     try {
+        const {isAuth, store} = await checkUserStore();
+        if(!isAuth || !store) throw new Error('Tidak memiliki akses')
+            
         const name = formData.get('name') as string
         const description = formData.get('description') as string
         const price = Number(formData.get('price'))
@@ -168,5 +184,22 @@ export async function getPublicProduct(productId: number) {
     } catch (e) {
         const err = e as Error
         return {success: false, error: err.message || 'Produk tidak ditemukan'}
+    }
+}
+
+export async function getPublicProductbyName(name: string) {
+    try {
+        const products = await db.select({
+            product,
+            store
+        }).from(product)
+        .innerJoin(store, eq(store.id, product.storeId))
+        .where(like(product.name, `%${name}%`)).orderBy(desc(product.createdAt))
+
+        if(products.length === 0) return null
+        return {success: true, products: products}
+    } catch (e) {
+        const err = e as Error
+        return {success: false, error: err.message || `${name} tidak ditemukan`}
     }
 }

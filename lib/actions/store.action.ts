@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { createClient } from "../supabase/server";
-import { mapMarker, store } from "@/lib/db/schema";
+import { mapMarker, store, user } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { uploadFile } from "../cloudinary";
 import { revalidatePath } from "next/cache";
@@ -85,4 +85,18 @@ export async function createStore(formData: FormData) {
             'error': err.message,
         }
     }
+}
+
+export async function getProfile() {
+    const {isAuth, user: authUser, store} =  await checkUserStore();
+    
+    if(!isAuth || !store) {
+        return {success: false, error: 'Toko/akun tidak tersedia'}
+    }
+
+    const owner = await db.query.user.findFirst({
+        where: eq(user.id, authUser.id)
+    })
+
+    return {success: true, owner, store}
 }

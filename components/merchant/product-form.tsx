@@ -9,6 +9,7 @@ import { ChangeEvent, useState } from "react";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
+import { toast } from "sonner";
 
 const FILE_SIZE = 1024*1024;
 
@@ -58,8 +59,10 @@ export default function AddProductForm({storeId, product}: ProductFormProps) {
 
         if(result.error) {
             setError(result.error)
+            toast.error(result.error, { position: 'top-right' })
         } else {
             router.push('/merchant/catalog')
+            toast.success(isEdit ? 'Produk berhasil diperbarui' : 'Produk berhasil ditambahkan', { position: 'top-right' })
             router.refresh()
         }
         setIsSubmitting(false)

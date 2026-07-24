@@ -38,6 +38,7 @@ export default async function PublicDetailProductPage(
                     src={product.imageUrl} 
                     alt={product.name} 
                     fill 
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover"
                     priority // Memprioritaskan loading gambar utama untuk SEO/LCP
                 />

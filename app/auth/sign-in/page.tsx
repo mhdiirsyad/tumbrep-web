@@ -22,14 +22,9 @@ export default function SignInPage() {
     }
     return (
         <div className="max-w-md mx-auto mt-20 p-6 border rounded-xl shadow-sm">
-            <h1 className="text-2xl font-bold mb-6">Daftar Akun UMKM</h1>
+            <h1 className="text-2xl font-bold mb-6">Masuk Akun</h1>
             
             <form action={handleSubmit} className="flex flex-col gap-4">
-            <div>
-                <label className="text-sm font-medium">Nama Lengkap</label>
-                <Input name="name" type="text" required placeholder="Budi Santoso" />
-            </div>
-            
             <div>
                 <label className="text-sm font-medium">Email</label>
                 <Input name="email" type="email" required placeholder="budi@email.com" />

@@ -1,8 +1,11 @@
 import { ArrowRight, Building2, Calendar, Eye, Flag, MountainSnow, ScrollText, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { getPublicArticles } from "@/lib/actions/article.action";
+import { formatArticleDate } from "@/components/app/article-card";
 
-export default function Home() {
+export default async function Home() {
+  const { data: latestArticles } = await getPublicArticles(3)
   return (
     <div className="flex flex-col flex-1 items-center justify-center font-sans dark:bg-black bg-primary">
       <main className="flex flex-1 w-full max-w-3xl flex-col justify-between items-center dark:bg-black sm:items-start">
@@ -80,7 +83,7 @@ export default function Home() {
         <section className="w-full px-margin-mobile py-stack-lg bg-surface">
           <div className="flex items-center justify-between mb-stack-md">
             <h2 className="text-2xl font-bold text-primary">Potensi Desa</h2>
-            <Link className="lg text-secondary hover:underline flex items-center" href="#">
+            <Link className="lg text-secondary hover:underline flex items-center" href="/tour">
               Lihat Semua <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
           </div>
@@ -115,41 +118,36 @@ export default function Home() {
         <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-low">
           <h2 className="text-xl font-bold text-primary mb-stack-md">Berita Terkini</h2>
           <div className="flex flex-col gap-stack-md">
-            {/* <!-- News Item 1 --> */}
-            <article className="bg-surface rounded-xl p-stack-md shadow-sm border border-outline-variant flex gap-4 items-start active:translate-y-1 transition-transform">
-              <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-variant">
-                <Image alt="Rapat Desa" className="w-full h-full object-cover" data-alt="A medium shot of village officials and residents gathering in a clean, brightly lit community hall for a public meeting. They are seated respectfully, listening to a speaker. The atmosphere is collaborative and serious but optimistic. The room features simple, modern-corporate local government aesthetics with high contrast lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4a2Fx404kcY6PeqsJvyZyxviC8yHWqOcKEiJGnCx5lrXXiI5RdTJSDaIfPpUENieoNL_VIiuYITm4HCs4HDvDZvjSqvzShK9RPLds7YrWur5kSZfxnKbppy-g_YAX9_QpGoqEBYuYww1ADOSEhQj0I6we5d_Zr8AsOSH1IfhtK6vHnN_oMj6blAdmDq_LO4OMwpGf6k0dcdtgHzomr3ZiTAkKRFVRJVOmcJFr2MpxQsa2p3VCqfqDcN7OnyqYdc2A52PnpHMHm5w" 
-                width={300} height={160}/>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <Calendar className="text-sm text-secondary w-4 h-4"/>
-                  <span className="font-label-lg text-label-lg text-outline">12 Okt 2024</span>
-                </div>
-                <h3 className="font-body-lg text-body-lg font-bold text-on-surface mb-unit line-clamp-2 leading-tight">Musyawarah Perencanaan Pembangunan Desa Tahun 2025</h3>
-                <Link className="font-label-lg text-label-lg text-primary hover:underline" href="#">Baca Selengkapnya</Link>
-              </div>
-            </article>
-            {/* <!-- News Item 2 --> */}
-            <article className="bg-surface rounded-xl p-stack-md shadow-sm border border-outline-variant flex gap-4 items-start active:translate-y-1 transition-transform">
-              <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-variant">
-                <Image alt="Kerja Bakti" className="w-full h-full object-cover" data-alt="A wide shot showing villagers engaging in a communal clean-up activity (gotong royong) along a neat village road lined with trees. People of various ages are sweeping and clearing brush, smiling and working together. The morning light is bright and cheerful, emphasizing community spirit and civic duty." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdG2S86Iko0NK-9vhuzFl-m0lDw2gmad69PhfDdJIJmZ28-aJGFt_CWMTlhOCha9o-5jOLSHMWJ6eJO-923JTbaQR6jm9mA4scKACjTjuNMNR0YTGQ7VfP_i5uEyTwKbN_iWMZkEm1-6FRuDEam1P8qcLvfx17JEw6OcjBkwXQyxqzeIrK45XtAjxq_kCsy67koHj5bo5jsHqQGVB5Hky4u1JMmdEZv7m2RPUFR7SG9KvlnAaEX-v6PwayJ8KJfgjGasE2-wfZp3c" 
-                width={300} height={160}/>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <Calendar className="text-sm text-secondary w-4 h-4" />
-                  <span className="font-label-lg text-label-lg text-outline">05 Okt 2024</span>
-                </div>
-                <h3 className="font-body-lg text-body-lg font-bold text-on-surface mb-unit line-clamp-2 leading-tight">Kerja Bakti Massal Jelang Musim Penghujan</h3>
-                <Link className="font-label-lg text-label-lg text-primary hover:underline" href="#">Baca Selengkapnya</Link>
-              </div>
-            </article>
+            {(!latestArticles || latestArticles.length === 0) ? (
+              <p className="font-body-md text-body-md text-on-surface-variant">Belum ada berita.</p>
+            ) : (
+              latestArticles.map((news) => (
+                <article key={news.id} className="bg-surface rounded-xl p-stack-md shadow-sm border border-outline-variant flex gap-4 items-start active:translate-y-1 transition-transform">
+                  <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-variant relative">
+                    {news.thumbnailUrl ? (
+                      <Image alt={news.title} className="object-cover" src={news.thumbnailUrl} fill sizes="96px" />
+                    ) : (
+                      <div className="flex items-center justify-center h-full">
+                        <ScrollText className="w-8 h-8 text-outline" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Calendar className="text-sm text-secondary w-4 h-4" />
+                      <span className="font-label-lg text-label-lg text-outline">{formatArticleDate(news.createdAt)}</span>
+                    </div>
+                    <h3 className="font-body-lg text-body-lg font-bold text-on-surface mb-unit line-clamp-2 leading-tight">{news.title}</h3>
+                    <Link className="font-label-lg text-label-lg text-primary hover:underline" href={`/article/${news.slug}`}>Baca Selengkapnya</Link>
+                  </div>
+                </article>
+              ))
+            )}
           </div>
           <div className="mt-stack-lg w-full">
-            <button className="w-full min-h-14 bg-primary text-on-primary font-button-text text-button-text rounded-full flex items-center justify-center gap-2 active:translate-y-1 transition-transform shadow-sm">
+            <Link href="/article" className="w-full min-h-14 bg-primary text-on-primary font-button-text text-button-text rounded-full flex items-center justify-center gap-2 active:translate-y-1 transition-transform shadow-sm">
               Lihat Semua Berita <ArrowRight className="w-4 h-4" />
-            </button>
+            </Link>
           </div>
         </section>
       </main>

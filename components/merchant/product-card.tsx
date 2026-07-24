@@ -8,45 +8,60 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card';
+import { Separator } from '../ui/separator';
+import { Store } from 'lucide-react';
+import { Store as Merchant } from '@/lib/db/schema/store';
 
-export default function ProductCard({ product }: { product: Product }) {
+interface ProductCardProps {
+  product: Product;
+  store?: Merchant;
+  isAuth?: boolean;
+  role?: 'admin' | 'merchant';
+}
+
+export default function ProductCard({ product, store, isAuth = false, role }: ProductCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const baseUrl = role === 'admin' ? '/admin/merchant' : role === 'merchant' ? '/merchant' : '';
 
   const handleDelete = async () => {
     setIsDeleting(true);
     const result = await deleteProduct(product.id);
     if (result.success) {
-      toast.success('Produk Berhasil Dihapus');
+      toast.success('Produk Berhasil Dihapus', { position: 'top-right' });
     } else {
-      toast.error(result.error || 'Gagal menghapus produk');
+      toast.error(result.error || 'Gagal menghapus produk', { position: 'top-right' });
     }
     setIsDeleting(false);
   };
 
-  return (
-    <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col">
-      <div className="relative w-full h-48 bg-gray-100">
+  const card = (
+    <Card className="mx-auto w-full max-w-sm gap-4 overflow-hidden pt-0" size="sm">
+      <div className="relative aspect-square w-full">
         <Image
           src={product.imageUrl}
           alt={product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          quality={75}
-          loading="eager"
-          className="object-cover"
+          className="object-cover w-auto h-auto"
         />
       </div>
-      <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-semibold text-lg line-clamp-1">{product.name}</h3>
-        <p className="text-blue-600 font-medium mt-1">
+      <CardHeader>
+        <CardTitle className="line-clamp-1 text-xl! font-bold">{product.name}</CardTitle>
+        {store && (
+          <CardDescription className="line-clamp-2 flex items-center gap-1 text-secondary text-lg font-medium">
+            <Store size={20} /> {store.name}
+          </CardDescription>
+        )}
+        <Separator className="my-2" />
+        <p className="font-semibold text-primary text-xl mt-2">
           Rp {product.price.toLocaleString('id-ID')}
         </p>
-        {product.description && (
-          <p className="text-sm text-gray-500 mt-2 line-clamp-2">{product.description}</p>
-        )}
+      </CardHeader>
 
-        <div className="mt-auto pt-4 flex gap-2">
-          <Link href={`/merchant/catalog/${product.id}/edit`}>
+      {isAuth && (<CardFooter className="">
+        <div className="w-full flex gap-2 justify-end">
+          <Link href={`${baseUrl}/catalog/${product.id}/edit`}>
             <Button variant="outline" size="sm">Edit</Button>
           </Link>
           <Dialog>
@@ -78,7 +93,14 @@ export default function ProductCard({ product }: { product: Product }) {
             </DialogPortal>
           </Dialog>
         </div>
-      </div>
-    </div>
+      </CardFooter>
+      )}
+    </Card>
   );
+
+  // Halaman publik: kartu jadi link ke detail produk
+  if (!isAuth) {
+    return <Link href={`${baseUrl}/catalog/${product.id}`}>{card}</Link>;
+  }
+  return card;
 }

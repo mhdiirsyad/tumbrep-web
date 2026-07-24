@@ -28,7 +28,7 @@ export default async function CatalogProdukPage() {
           </Button>
         </Link>
       </div>
-
+    
       {/* Empty State jika belum ada produk */}
       {products.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-12 bg-white rounded-xl border border-dashed border-gray-300 text-center">
@@ -42,7 +42,7 @@ export default async function CatalogProdukPage() {
         /* Grid Produk menggunakan Card Style */
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {products.map((product) => (
-            <ProductCard product={product} key={product.id} />
+            <ProductCard product={product} key={product.id} isAuth={true} role="merchant" />
             // <Link href={`/merchant/catalog/${product.id}`} key={product.id}>
             // </Link>
           ))}

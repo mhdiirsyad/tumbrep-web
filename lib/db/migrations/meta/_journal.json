@@ -15,6 +15,27 @@
       "when": 1784271024195,
       "tag": "0001_solid_lady_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1784691334008,
+      "tag": "0002_fearless_thanos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1784854372473,
+      "tag": "0003_smart_puck",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1784854752769,
+      "tag": "0004_amused_jocasta",
+      "breakpoints": true
     }
   ]
 }

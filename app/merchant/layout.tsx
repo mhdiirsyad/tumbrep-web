@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Package, LayoutDashboard, User } from 'lucide-react';
+import { requireAuth } from '@/lib/auth/check-role';
 import { redirect } from 'next/navigation';
 import { checkUserStore } from '@/lib/actions/store.action';
 
@@ -12,9 +13,12 @@ export default async function MerchantLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Proteksi: hanya merchant & admin yang boleh akses
+  await requireAuth(["merchant", "admin"]);
+  
   const { isAuth, store, user } = await checkUserStore();
   
-  if (!isAuth) redirect('/auth/login');
+  if (!isAuth) redirect('/auth/sign-in');
 
   // Ekstrak inisial nama untuk Avatar (misal: "Budi Santoso" -> "BS")
   const initials = user?.user_metadata?.full_name
@@ -50,7 +54,7 @@ export default async function MerchantLayout({
             </Link>
           )}
 
-          <Link href="/merchant/profil" className="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition-colors">
+          <Link href="/merchant/profile" className="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition-colors">
             <User className="w-5 h-5" />
             <span className="font-medium">Profil</span>
           </Link>
