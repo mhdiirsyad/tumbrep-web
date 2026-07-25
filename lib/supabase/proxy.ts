@@ -62,12 +62,9 @@ export async function updateSession(request: NextRequest) {
         supabaseResponse.headers.set("X-User-Role", "guest")
     }
 
-    // Redirect unauth ke auth/sign-in (kecuali sudah di route auth)
-    if (!authUser && !request.nextUrl.pathname.startsWith('/auth')) {
-        const url = request.nextUrl.clone()
-        url.pathname = '/auth/sign-in'
-        return NextResponse.redirect(url)
-    }
+    // Catatan: tidak ada redirect global di sini.
+    // Halaman public boleh diakses tanpa login; proteksi per-route
+    // (/admin, /merchant) ditangani PROTECTED_ROUTES di proxy.ts.
 
     return supabaseResponse
 }
