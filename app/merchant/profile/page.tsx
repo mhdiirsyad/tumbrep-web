@@ -1,11 +1,9 @@
 import LogoutButton from "@/components/app/logout-button";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { logout } from "@/lib/actions/auth.action";
 import { checkUserStore, getProfile } from "@/lib/actions/store.action";
-import { Cross, CrossIcon, VerifiedIcon, X } from "lucide-react";
+import { VerifiedIcon, X } from "lucide-react";
 import { redirect } from "next/navigation";
 
 export default async function ProfilePage() {

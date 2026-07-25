@@ -1,10 +1,13 @@
+import AppMap, { AppMapMarkerData } from "@/components/app/app-map"
 import { getTourPackageById } from "@/lib/actions/tour-dest.action"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { ChevronLeft, MapPin, MountainSnow } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { VILLAGE_CENTER } from "@/lib/constants/map"
 
 export default async function PublicTourDetailPage(
     { params }: { params: Promise<{ id: string }> }
@@ -17,6 +20,24 @@ export default async function PublicTourDetailPage(
     const result = await getTourPackageById(tourId)
     if (!result.success || !result.data) notFound()
     const tour = result.data
+
+    // Marker peta dari destinasi yang punya titik lokasi
+    const destMarkers: AppMapMarkerData[] = tour.tourDests
+        .filter((td) => td.dests?.location)
+        .map((td) => ({
+            id: td.destId,
+            lat: td.dests.location!.lat,
+            long: td.dests.location!.long,
+            category: 'wisata',
+            title: td.dests.name,
+            description: td.dests.description,
+            imageUrl: td.dests.imageUrl,
+        }))
+
+    // Pusatkan peta ke destinasi pertama jika ada
+    const mapCenter: [number, number] = destMarkers.length > 0
+        ? [destMarkers[0].long, destMarkers[0].lat]
+        : VILLAGE_CENTER
 
     return (
         <div className="max-w-3xl mx-auto py-8 px-4">
@@ -32,6 +53,11 @@ export default async function PublicTourDetailPage(
                 Rp {tour.price.toLocaleString('id-ID')}
                 <span className="text-sm font-normal text-on-surface-variant"> / paket</span>
             </p>
+            {tour.description && (
+                <p className="text-on-surface-variant leading-relaxed whitespace-pre-line mt-4">
+                    {tour.description}
+                </p>
+            )}
 
             <Separator className="my-6" />
 
@@ -68,6 +94,18 @@ export default async function PublicTourDetailPage(
                         </div>
                     ))}
                 </div>
+            )}
+
+            {/* Peta titik-titik destinasi */}
+            {destMarkers.length > 0 && (
+                <>
+                    <Separator className="my-6" />
+                    <h2 className="text-lg font-semibold text-on-surface mb-4">Lokasi Destinasi</h2>
+                    <p className="text-sm text-on-surface-variant mb-3">Klik titik pada peta untuk melihat ringkasan destinasi.</p>
+                    <Card className="h-[50vh] p-0 overflow-hidden border-outline-variant">
+                        <AppMap markers={destMarkers} center={mapCenter} zoom={13} />
+                    </Card>
+                </>
             )}
         </div>
     )

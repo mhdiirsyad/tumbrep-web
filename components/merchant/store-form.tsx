@@ -5,6 +5,7 @@ import { Textarea } from "../ui/textarea";
 import LocationPicker from "./location-picker";
 import { Button } from "../ui/button";
 import { createStore } from "@/lib/actions/store.action";
+import { toast } from "sonner";
 
 const FILE_SIZE = 1*1024*1024
 export default function StoreForm({userId} : {userId: string}) {
@@ -27,9 +28,11 @@ export default function StoreForm({userId} : {userId: string}) {
         if(fileError) return;
         setIsSubmitting(true)
         const result = await createStore(formData)
-        // if (result.error) {
-
-        // }
+        if (result.error) {
+            toast.error(result.error, {position: 'top-right'})
+        } else {
+            toast.success('Toko berhasil dibuat! Silakan tunggu verifikasi dari admin.', {position: 'top-right'})
+        }
         console.log(result)
         setIsSubmitting(false)
     }
@@ -68,7 +71,7 @@ export default function StoreForm({userId} : {userId: string}) {
 
             {/* Komponen Peta Interaktif */}
             <LocationPicker 
-                onLocationChange={(lat, lng) => setCoordinates({ lat, lng })} 
+                onLocationChange={(lng, lat) => setCoordinates({ lng, lat })} 
             />
 
             {/* Input tersembunyi untuk membawa state koordinat ke FormData */}

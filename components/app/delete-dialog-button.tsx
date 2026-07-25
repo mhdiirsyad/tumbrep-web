@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { deleteArticle } from "@/lib/actions/article.action"
 import { deleteTourPackage } from "@/lib/actions/tour-dest.action"
+import { deleteDestination } from "@/lib/actions/destination.action"
+import { deleteStatistic } from "@/lib/actions/statistic.action"
 import { Trash2 } from "lucide-react"
 
 interface DeleteDialogButtonProps {
     id: number
     name: string
-    type: 'article' | 'tour'
+    type: 'article' | 'tour' | 'destination' | 'statistic'
     /** ukuran tombol trigger */
     size?: 'sm' | 'icon'
 }
@@ -19,6 +21,8 @@ interface DeleteDialogButtonProps {
 const DELETE_ACTIONS = {
     article: { action: deleteArticle, label: 'artikel', successMsg: 'Artikel berhasil dihapus' },
     tour: { action: deleteTourPackage, label: 'paket wisata', successMsg: 'Paket wisata berhasil dihapus' },
+    destination: { action: deleteDestination, label: 'destinasi', successMsg: 'Destinasi berhasil dihapus' },
+    statistic: { action: deleteStatistic, label: 'statistik', successMsg: 'Statistik berhasil dihapus' },
 } as const
 
 /**

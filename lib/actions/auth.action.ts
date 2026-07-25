@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation"
 import { createClient } from "../supabase/server"
+import { checkAdmin } from "../auth/check-admin"
 
 export async function registerMerchant(formData: FormData) {
     const supabase = await createClient()
@@ -69,6 +70,8 @@ export async function loginMerchant(formData: FormData) {
             error: error.message
         }
     }
+    const isAdmin = await checkAdmin()
+    if(isAdmin) redirect('/admin/article')
 
     redirect('/merchant/dashboard')
 }

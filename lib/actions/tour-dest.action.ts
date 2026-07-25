@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "../db";
 import { destination, tour, tourDestination } from "../db/schema";
 import { checkAdmin } from "../auth/check-admin";
+import { slugify } from "../utils/slugify";
 
 function revalidateTourPaths() {
     revalidatePath('/')
@@ -41,7 +42,11 @@ export async function getTourPackageById(id: number) {
             with: {
                 tourDests: {
                     with: {
-                        dests: true
+                        dests: {
+                            with: {
+                                location: true
+                            }
+                        }
                     }
                 }
             },
@@ -74,12 +79,13 @@ export async function getDestinations() {
 function parseTourForm(formData: FormData) {
     const name = formData.get('name') as string
     const price = Number(formData.get('price'))
+    const description= formData.get('description') as string
     // Dukung multi-destinasi: checkbox/select dengan name yang sama
     const destIds = formData.getAll('destination')
         .map(Number)
         .filter((d) => !isNaN(d) && d > 0)
 
-    return { name, price, destIds }
+    return { name, price, destIds, description }
 }
 
 export async function addTourPackage(formData: FormData) {
@@ -87,15 +93,22 @@ export async function addTourPackage(formData: FormData) {
         const { isAdmin } = await checkAdmin()
         if (!isAdmin) throw new Error('Tidak memiliki akses')
 
-        const { name, price, destIds } = parseTourForm(formData)
+        const { name, price, destIds, description } = parseTourForm(formData)
 
         if (!name || !price || destIds.length === 0) {
             throw new Error('Data paket wisata tidak lengkap')
         }
 
+        let slug = slugify(name)
+        const existing = await db.query.tour.findFirst({
+            where: eq(tour.slug, slug)
+        })
+        if(existing) slug = `${slug}-${Date.now()}`
         const [addedTour] = await db.insert(tour).values({
             name,
             price,
+            description,
+            slug
         }).returning({ tourId: tour.id })
 
         if (!addedTour) throw new Error('Gagal menambahkan paket wisata')
@@ -120,7 +133,7 @@ export async function editTourPackage(tourId: number, formData: FormData) {
         const { isAdmin } = await checkAdmin()
         if (!isAdmin) throw new Error('Tidak memiliki akses')
 
-        const { name, price, destIds } = parseTourForm(formData)
+        const { name, price, destIds, description } = parseTourForm(formData)
 
         if (!name || !price || destIds.length === 0) {
             throw new Error('Data paket wisata tidak lengkap')
@@ -129,6 +142,7 @@ export async function editTourPackage(tourId: number, formData: FormData) {
         const [updatedTour] = await db.update(tour).set({
             name,
             price,
+            description
         }).where(eq(tour.id, tourId))
         .returning({ tourId: tour.id })
 

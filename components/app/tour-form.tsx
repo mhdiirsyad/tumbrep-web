@@ -9,6 +9,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 
 type TourFormProps = {
@@ -62,6 +63,11 @@ export default function TourForm({ destinations, tour }: TourFormProps) {
             <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Harga (Rp) <span className="text-red-500">*</span></label>
                 <Input name="price" type="number" required placeholder="150000" inputMode="numeric" defaultValue={tour?.price} />
+            </div>
+
+            <div className="flex flex-col gap-2">
+                <label className="text-sm font-medium">Deskripsi <span className="text-red-500">*</span></label>
+                <Textarea name="description" required placeholder="Jelaskan rincian paket wisata ini..." rows={4} defaultValue={tour?.description} />
             </div>
 
             {/* Pilihan destinasi (multi) — hidden input agar ikut ter-submit di FormData */}

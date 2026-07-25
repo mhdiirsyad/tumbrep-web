@@ -36,6 +36,13 @@
       "when": 1784854752769,
       "tag": "0004_amused_jocasta",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1784949515860,
+      "tag": "0005_strange_enchantress",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { requireAuth } from "@/lib/auth/check-role";
-import { Contact, House, Info, LogOut, MountainSnow, Newspaper, Package } from "lucide-react";
+import { ChartColumn, House, Info, MapPin, MountainSnow, Newspaper, Package } from "lucide-react";
 import AppDrawer from "@/components/app/app-drawer";
 
 export const metadata = {
@@ -15,13 +15,12 @@ export default async function AdminLayout({
     // Proteksi: hanya admin yang boleh akses
     const user = await requireAuth(["admin"]);
     const navItems = [
-        { name: 'Home', href: '/admin/dashboard', icon: <House className="h-5 w-5" /> },
+        { name: 'Home', href: '/admin', icon: <House className="h-5 w-5" /> },
+        { name: 'Statistik', href: '/admin/statistic', icon: <ChartColumn className="h-5 w-5" /> },
         { name: 'Produk', href: '/admin/catalog', icon: <Package className="h-5 w-5" /> },
         { name: 'Berita', href: '/admin/article', icon: <Newspaper className="h-5 w-5" /> },
         { name: 'Wisata', href: '/admin/tour', icon: <MountainSnow className="h-5 w-5" /> },
-        { name: 'Profil', href: '/admin/profile', icon: <Info className="h-5 w-5" /> },
-        { name: 'Kontak', href: '/admin/contact', icon: <Contact className="h-5 w-5" /> },
-        { name: 'Logout', href: '/auth/logout', icon: <LogOut className="h-5 w-5" /> },
+        { name: 'Destinasi', href: '/admin/destination', icon: <MapPin className="h-5 w-5" /> },
     ]
 
     return (

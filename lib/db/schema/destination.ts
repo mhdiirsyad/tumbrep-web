@@ -5,6 +5,7 @@ import { tourDestination } from "./tour-destination";
 
 export const destination = pgTable('destination', {
     id: serial('id').primaryKey(),
+    slug: text().unique().notNull(),
     name: text('name').notNull(),
     description: text('description').notNull(),
     imageUrl: text(),
@@ -17,3 +18,4 @@ export const DestinationRelations = relations(destination, ({one, many}) => ({
 }))
 
 export type Destination = typeof destination.$inferSelect
+export type NewDestination = typeof destination.$inferInsert

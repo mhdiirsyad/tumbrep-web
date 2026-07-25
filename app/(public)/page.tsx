@@ -1,11 +1,25 @@
-import { ArrowRight, Building2, Calendar, Eye, Flag, MountainSnow, ScrollText, Users } from "lucide-react";
+import { ArrowRight, Building2, Calendar, ChartColumn, Eye, Flag, GraduationCap, HandCoins, MountainSnow, ScrollText, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getPublicArticles } from "@/lib/actions/article.action";
+import { getLatestStatistics } from "@/lib/actions/statistic.action";
 import { formatArticleDate } from "@/components/app/article-card";
 
+/** Icon per kategori statistik — fallback ChartColumn */
+const STATISTIC_ICONS: Record<string, React.ReactNode> = {
+  penduduk: <Users className="text-primary mb-unit w-8 h-8" />,
+  wilayah: <MountainSnow className="text-secondary mb-unit w-8 h-8" />,
+  fasilitas: <Building2 className="text-primary-container mb-unit w-8 h-8" />,
+  ekonomi: <HandCoins className="text-secondary mb-unit w-8 h-8" />,
+  pendidikan: <GraduationCap className="text-primary mb-unit w-8 h-8" />,
+}
+
 export default async function Home() {
-  const { data: latestArticles } = await getPublicArticles(3)
+  const [{ data: latestArticles }, { data: statistics }] = await Promise.all([
+    getPublicArticles(3),
+    getLatestStatistics(),
+  ])
+  const statisticYear = statistics?.[0]?.year
   return (
     <div className="flex flex-col flex-1 items-center justify-center font-sans dark:bg-black bg-primary">
       <main className="flex flex-1 w-full max-w-3xl flex-col justify-between items-center dark:bg-black sm:items-start">
@@ -60,24 +74,27 @@ export default async function Home() {
         </section>
         {/* Statistik Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-lowest">
-          <h2 className="text-2xl font-bold text-primary mb-stack-md text-center">Statistik Desa</h2>
-          <div className="grid grid-cols-2 gap-gutter">
-            <div className="bg-surface rounded-xl p-stack-md text-center shadow-sm border border-outline-variant flex flex-col items-center justify-center">
-              <Users className="text-primary font-bold mb-unit w-8 h-8" />
-              <span className="text-xl font-semibold text-on-surface block">4.520</span>
-              <span className="text-lg font-semibold text-on-surface-variant">Penduduk</span>
+          <h2 className="text-2xl font-bold text-primary mb-stack-md text-center">
+            Statistik Desa{statisticYear ? ` ${statisticYear}` : ''}
+          </h2>
+          {(!statistics || statistics.length === 0) ? (
+            <p className="text-center font-body-md text-body-md text-on-surface-variant">Belum ada data statistik.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-gutter">
+              {statistics.map((stat, index) => (
+                <div
+                  key={stat.id}
+                  className={`bg-surface rounded-xl p-stack-md text-center shadow-sm border border-outline-variant flex flex-col items-center justify-center ${
+                    statistics.length % 2 !== 0 && index === statistics.length - 1 ? 'col-span-2' : ''
+                  }`}
+                >
+                  {STATISTIC_ICONS[stat.category] ?? <ChartColumn className="text-primary mb-unit w-8 h-8" />}
+                  <span className="text-xl font-semibold text-on-surface block">{stat.value.toLocaleString('id-ID')}</span>
+                  <span className="text-lg font-semibold text-on-surface-variant">{stat.label}</span>
+                </div>
+              ))}
             </div>
-            <div className="bg-surface rounded-xl p-stack-md text-center shadow-sm border border-outline-variant flex flex-col items-center justify-center">
-              <MountainSnow className="text-secondary mb-unit w-8 h-8" />
-              <span className="text-xl font-semibold text-on-surface block">350 Ha</span>
-              <span className="text-lg font-semibold text-on-surface-variant">Luas Wilayah</span>
-            </div>
-            <div className="bg-surface rounded-xl p-stack-md text-center shadow-sm border border-outline-variant flex flex-col items-center justify-center col-span-2">
-              <Building2 className="text-primary-container mb-unit w-8 h-8" />
-              <span className="text-xl font-semibold text-on-surface block">8</span>
-              <span className="text-lg font-semibold text-on-surface-variant">Dusun Aktif</span>
-            </div>
-          </div>
+          )}
         </section>
         {/* Potensial Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface">

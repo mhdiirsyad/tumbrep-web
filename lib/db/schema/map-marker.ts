@@ -18,7 +18,10 @@ export const MapMakerRelation = relations(mapMarker, ({one}) => ({
         fields: [mapMarker.storeId],
         references: [store.id],
     }),
-    destination: one(destination)
+    destination: one(destination, {
+        fields: [mapMarker.destinationId],
+        references: [destination.id],
+    })
 }))
 
 export type MapMarker = typeof mapMarker.$inferSelect

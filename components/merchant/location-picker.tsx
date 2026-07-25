@@ -6,23 +6,48 @@ import { Map, MapControls, MapMarker, MapRef, MarkerContent } from "../ui/map";
 
 const DEFAULT_LNG = 109.815260;
 const DEFAULT_LAT = -7.056659;
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
 interface LocationPickerProps {
+    /** Selalu dipanggil dengan urutan (lng, lat) */
     onLocationChange: (lng: number, lat: number) => void
+    /** Posisi awal marker (mode edit) */
+    initialLng?: number
+    initialLat?: number
+    label?: string
 }
-export default function LocationPicker({ onLocationChange }: LocationPickerProps) {
+
+export default function LocationPicker({
+    onLocationChange,
+    initialLng,
+    initialLat,
+    label = "Titik Lokasi Usaha"
+}: LocationPickerProps) {
     const mapRef = useRef<MapRef>(null);
+    const startLng = initialLng ?? DEFAULT_LNG;
+    const startLat = initialLat ?? DEFAULT_LAT;
+
     const [viewState, setViewState] = useState({
-        center: [DEFAULT_LNG, DEFAULT_LAT] as [number, number],
+        center: [startLng, startLat] as [number, number],
         zoom: 15
     })
 
     const [markerPos, setMarkerPos] = useState({
-        longitude: DEFAULT_LNG,
-        latitude: DEFAULT_LAT,
+        longitude: startLng,
+        latitude: startLat,
     })
 
     const [isLocating, setIsLocating] = useState(false)
+
+    // Sinkronkan posisi awal ke parent (agar hidden input terisi tanpa harus drag)
+    const onLocationChangeRef = useRef(onLocationChange)
+    useEffect(() => {
+        onLocationChangeRef.current = onLocationChange
+    }, [onLocationChange])
+    useEffect(() => {
+        onLocationChangeRef.current(startLng, startLat)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const locateUser = useCallback(() => {
         setIsLocating(true)
@@ -37,7 +62,6 @@ export default function LocationPicker({ onLocationChange }: LocationPickerProps
                     longitude: longitude,
                     latitude: latitude
                 })
-                console.log(latitude, longitude)
                 onLocationChange(longitude, latitude)
                 setIsLocating(false)
             }, (error) => {
@@ -50,13 +74,6 @@ export default function LocationPicker({ onLocationChange }: LocationPickerProps
         }
     }, [onLocationChange])
 
-    // useEffect(() => {
-    //     const timeoutId = window.setTimeout(() => {
-    //         locateUser()
-    //     }, 3000)
-
-    //     return () => window.clearTimeout(timeoutId)
-    // }, [locateUser])
     useEffect(() => {
         mapRef.current?.easeTo({
             center: [markerPos.longitude, markerPos.latitude],
@@ -68,7 +85,7 @@ export default function LocationPicker({ onLocationChange }: LocationPickerProps
     return (
         <div className="flex flex-col gap-3">
             <div className="flex justify-between items-center">
-                <label className="text-sm font-medium">Titik Lokasi Usaha</label>
+                <label className="text-sm font-medium">{label}</label>
                 <Button 
                 type="button" 
                 variant="outline" 
@@ -90,7 +107,7 @@ export default function LocationPicker({ onLocationChange }: LocationPickerProps
                     viewport={viewState}
                     onViewportChange={setViewState}
                     projection={{ type: 'globe' }} 
-                    styles={{ light: "https://tiles.openfreemap.org/styles/liberty" }}
+                    styles={{ light: MAP_STYLE, dark: MAP_STYLE }}
                 >
                     <MapControls position="top-right" />
                     
@@ -101,12 +118,12 @@ export default function LocationPicker({ onLocationChange }: LocationPickerProps
                         draggable
                         onDrag={(lngLat) => {
                             setMarkerPos({ longitude: lngLat.lng, latitude: lngLat.lat });
-                            onLocationChange(lngLat.lat, lngLat.lng);
+                            onLocationChange(lngLat.lng, lngLat.lat);
                         }}
                     >
                         <MarkerContent>
                             <div className="cursor-move">
-                                <MapPin className="text-red-600 w-8 h-8 -mb-1" fill="currentColor" />
+                                <MapPin className="text-error w-8 h-8 -mb-1" fill="currentColor" />
                             </div>
                         </MarkerContent>
                     </MapMarker>
@@ -115,4 +132,3 @@ export default function LocationPicker({ onLocationChange }: LocationPickerProps
             </div>
     )
 }
-

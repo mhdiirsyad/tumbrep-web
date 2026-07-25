@@ -86,7 +86,7 @@ export default async function MerchantLayout({
             </Link>
           )}
 
-          <Link href="/merchant/profil" className="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-blue-600 transition-colors active:bg-gray-50">
+          <Link href="/merchant/profile" className="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-blue-600 transition-colors active:bg-gray-50">
             {/* Avatar Mobile */}
             <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-bold mb-1 border border-blue-200">
               {initials}
