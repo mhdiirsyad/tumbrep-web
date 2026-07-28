@@ -2,10 +2,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { getAdminDashboardSummary } from "@/lib/actions/dashboard.action"
-import { formatArticleDate } from "@/components/app/article-card"
+import { getAdminDashboardCounts } from "@/lib/actions/dashboard.action"
 import { ArrowRight, ChartColumn, MapPin, MountainSnow, Newspaper, Store, TriangleAlert } from "lucide-react"
 import Link from "next/link"
+import { Suspense } from "react"
+import DashboardDetailsSection from "@/components/admin/dashboard-details-section"
+import DashboardDetailsSkeleton from "@/components/admin/dashboard-details-skeleton"
 
 export const metadata = {
     title: "Tumbrep | Admin Dashboard",
@@ -13,7 +15,7 @@ export const metadata = {
 }
 
 export default async function AdminDashboardPage() {
-    const { data: summary, error } = await getAdminDashboardSummary()
+    const { data: summary, error } = await getAdminDashboardCounts()
 
     if (!summary) {
         return (
@@ -67,7 +69,7 @@ export default async function AdminDashboardPage() {
         <div className="max-w-5xl mx-auto py-4 px-4 w-full flex flex-col gap-8">
             <h1 className="text-2xl font-bold text-primary">Dashboard Admin</h1>
 
-            {/* Grid ringkasan */}
+            {/* Grid ringkasan - render langsung, tidak perlu wait */}
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                 {summaryCards.map((card) => (
                     <Link key={card.title} href={card.href} className="group">
@@ -98,64 +100,10 @@ export default async function AdminDashboardPage() {
                 ))}
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
-                {/* Artikel terbaru */}
-                <Card className="gap-3">
-                    <CardHeader>
-                        <CardTitle className="text-base flex items-center gap-2">
-                            <Newspaper className="w-4 h-4 text-primary" /> Berita Terbaru
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-3">
-                        {summary.article.latest.length === 0 ? (
-                            <p className="text-sm text-on-surface-variant">Belum ada berita.</p>
-                        ) : (
-                            summary.article.latest.map((a, i) => (
-                                <div key={a.id}>
-                                    {i > 0 && <Separator className="mb-3" />}
-                                    <Link href={`/admin/article/${a.id}/edit`} className="group flex flex-col">
-                                        <span className="text-sm font-medium text-on-surface line-clamp-1 group-hover:text-primary">{a.title}</span>
-                                        <span className="text-xs text-on-surface-variant">{formatArticleDate(a.createdAt)}</span>
-                                    </Link>
-                                </div>
-                            ))
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Merchant menunggu verifikasi */}
-                <Card className="gap-3">
-                    <CardHeader>
-                        <CardTitle className="text-base flex items-center gap-2">
-                            <Store className="w-4 h-4 text-primary" /> Menunggu Verifikasi
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-3">
-                        {summary.merchant.pending.length === 0 ? (
-                            <p className="text-sm text-on-surface-variant">Tidak ada merchant menunggu verifikasi.</p>
-                        ) : (
-                            <>
-                                {summary.merchant.pending.map((m, i) => (
-                                    <div key={m.id}>
-                                        {i > 0 && <Separator className="mb-3" />}
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="text-sm font-medium text-on-surface line-clamp-1">{m.name}</span>
-                                            <Link href={`/admin/merchant/${m.id}`}>
-                                                <Button variant="outline" size="xs">Tinjau</Button>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                ))}
-                                {summary.merchant.unverified > summary.merchant.pending.length && (
-                                    <Link href="/admin/merchant" className="text-xs text-primary hover:underline">
-                                        +{summary.merchant.unverified - summary.merchant.pending.length} lainnya
-                                    </Link>
-                                )}
-                            </>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+            {/* Detail section dengan Suspense - load lambat, user sudah bisa lihat summary */}
+            <Suspense fallback={<DashboardDetailsSkeleton />}>
+                <DashboardDetailsSection />
+            </Suspense>
         </div>
     )
 }

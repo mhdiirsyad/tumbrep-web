@@ -1,5 +1,5 @@
 import { requireAuth } from "@/lib/auth/check-role";
-import { ChartColumn, House, Info, MapPin, MountainSnow, Newspaper, Package } from "lucide-react";
+import { ChartColumn, House, MapPin, MountainSnow, Newspaper, Store } from "lucide-react";
 import AppDrawer from "@/components/app/app-drawer";
 
 export const metadata = {
@@ -17,7 +17,7 @@ export default async function AdminLayout({
     const navItems = [
         { name: 'Home', href: '/admin', icon: <House className="h-5 w-5" /> },
         { name: 'Statistik', href: '/admin/statistic', icon: <ChartColumn className="h-5 w-5" /> },
-        { name: 'Produk', href: '/admin/catalog', icon: <Package className="h-5 w-5" /> },
+        { name: 'Merchant', href: '/admin/merchant', icon: <Store className="h-5 w-5" /> },
         { name: 'Berita', href: '/admin/article', icon: <Newspaper className="h-5 w-5" /> },
         { name: 'Wisata', href: '/admin/tour', icon: <MountainSnow className="h-5 w-5" /> },
         { name: 'Destinasi', href: '/admin/destination', icon: <MapPin className="h-5 w-5" /> },
