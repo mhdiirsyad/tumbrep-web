@@ -4,6 +4,11 @@ import Link from "next/link";
 import { getPublicArticles } from "@/lib/actions/article.action";
 import { getLatestStatistics } from "@/lib/actions/statistic.action";
 import { formatArticleDate } from "@/components/app/article-card";
+import { description, misi, visi } from "@/lib/constants/profile_info/description";
+import { getPublicProducts } from "@/lib/actions/product.action";
+import ProductCard from "@/components/merchant/product-card";
+import DestinationCard from "@/components/app/destination-card";
+import { getDestinationsWithLocation } from "@/lib/actions/destination.action";
 
 /** Icon per kategori statistik — fallback ChartColumn */
 const STATISTIC_ICONS: Record<string, React.ReactNode> = {
@@ -15,9 +20,11 @@ const STATISTIC_ICONS: Record<string, React.ReactNode> = {
 }
 
 export default async function Home() {
-  const [{ data: latestArticles }, { data: statistics }] = await Promise.all([
+  const [{ data: latestArticles }, { data: statistics }, { products }, { data: destinations }] = await Promise.all([
     getPublicArticles(3),
     getLatestStatistics(),
+    getPublicProducts(),
+    getDestinationsWithLocation(),
   ])
   const statisticYear = statistics?.[0]?.year
   return (
@@ -38,7 +45,7 @@ export default async function Home() {
             <div className="absolute inset-0 bg-linear-to-t from-on-surface/90 via-on-surface/40 to-transparent"></div>
           </div>
           <div className="relative z-10 w-full">
-            <h1 className="text-on-primary text-3xl mb-stack-sm drop-shadow-md">Selamat Datang di Desa Sejahtera</h1>
+            <h1 className="text-on-primary text-3xl mb-stack-sm drop-shadow-md">Selamat Datang di Desa Tumbrep</h1>
             <p className="text-lg text-surface-container-low drop-shadow-sm">Membangun masyarakat yang rukun, mandiri, dan berwawasan lingkungan.</p>
           </div>
         </section>
@@ -48,25 +55,25 @@ export default async function Home() {
             <div className="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
               <ScrollText className="text-primary-fixed-dim w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-bold text-primary">Tentang Kami</h2>
+            <h2 className="text-2xl font-bold text-primary">Profile Desa</h2>
           </div>
           <div className="bg-surface-container-low rounded-xl p-stack-md shadow-sm border border-outline-variant">
             <p className="font-body-md text-body-md text-on-surface-variant mb-stack-md">
-              Desa Sejahtera didirikan pada tahun 1950, berawal dari pemukiman petani lokal yang tangguh. Kami berkomitmen menjaga warisan leluhur sambil terus berinovasi untuk kemajuan bersama.
+              {description}
             </p>
             <div className="space-y-stack-sm">
               <div className="flex gap-3 items-start">
                 <Eye className="text-secondary w-8 h-8" />
                 <div>
                   <strong className="text-lg text-on-surface block">Visi</strong>
-                  <span className="text-md text-on-surface-variant">Menjadi desa mandiri pangan dan pariwisata yang berkelanjutan.</span>
+                  <span className="text-md text-on-surface-variant">{visi}</span>
                 </div>
               </div>
               <div className="flex gap-3 items-start">
                 <Flag className="text-secondary w-8 h-8" />
                 <div>
                   <strong className="font-label-lg text-label-lg text-on-surface block">Misi</strong>
-                  <span className="font-body-md text-body-md text-on-surface-variant">Meningkatkan kualitas SDM, memajukan BUMDes, dan melestarikan budaya gotong royong.</span>
+                  <span className="font-body-md text-body-md text-on-surface-variant">{misi}</span>
                 </div>
               </div>
             </div>
@@ -84,9 +91,8 @@ export default async function Home() {
               {statistics.map((stat, index) => (
                 <div
                   key={stat.id}
-                  className={`bg-surface rounded-xl p-stack-md text-center shadow-sm border border-outline-variant flex flex-col items-center justify-center ${
-                    statistics.length % 2 !== 0 && index === statistics.length - 1 ? 'col-span-2' : ''
-                  }`}
+                  className={`bg-surface rounded-xl p-stack-md text-center shadow-sm border border-outline-variant flex flex-col items-center justify-center ${statistics.length % 2 !== 0 && index === statistics.length - 1 ? 'col-span-2' : ''
+                    }`}
                 >
                   {STATISTIC_ICONS[stat.category] ?? <ChartColumn className="text-primary mb-unit w-8 h-8" />}
                   <span className="text-xl font-semibold text-on-surface block">{stat.value.toLocaleString('id-ID')}</span>
@@ -99,37 +105,42 @@ export default async function Home() {
         {/* Potensial Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface">
           <div className="flex items-center justify-between mb-stack-md">
-            <h2 className="text-2xl font-bold text-primary">Potensi Desa</h2>
-            <Link className="lg text-secondary hover:underline flex items-center" href="/tour">
+            <h2 className="text-2xl font-bold text-primary">UMKM Desa</h2>
+            <Link className="lg text-secondary hover:underline flex items-center" href="/catalog">
               Lihat Semua <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
           </div>
-          <div className="flex overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
-            {/* <!-- Card 1 --> */}
-            <div className="min-w-70 snap-center bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden shrink-0">
-              <div className="h-40 w-full bg-surface-container relative">
-                <Image alt="Kerajinan Tenun" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkaE5oJ39yjHUv3zqLmFfpVXBQg68XU-E-vzmlPprp63xbzk0k391LBQQ1qKd_b8mkZGZWJqiXlfRmmlUj8BZqcDr1OL-N4UmPfcs3CXfxfZ_n93oo7AsViAh1UmKu1cJgqpfBTa1eK3sRf_Orn2pN0gDT839KEB8gYHfTWkrgpLiZAxy5_HQRu3AOkb1N2kuTopohK7wvuszYAdO3R8vzBFodJwzVhzmxvBBRZWBH0hmFV6BsgooDfoQ_ODkltRdliXFzU6e4YRw" 
-                width={300} height={160} />
-                <div className="absolute top-2 right-2 bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-lg">Produk Unggulan</div>
-              </div>
-              <div className="p-stack-md">
-                <h3 className="text-lg font-bold text-on-surface mb-unit">Kerajinan Tenun Lokal</h3>
-                <p className="text-[14px] text-on-surface-variant line-clamp-2">Produk tenun khas desa yang dibuat secara tradisional oleh ibu-ibu PKK, diminati hingga luar kota.</p>
-              </div>
-            </div>
-            {/* <!-- Card 2 --> */}
-            <div className="min-w-70 snap-center bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden shrink-0">
-              <div className="h-40 w-full bg-surface-container relative">
-                <Image src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFdPLhwiU5dGkPglz-M6HczEoeyFFd9h-gR0DBWjBxMqPPEh3Q3G2ihfeNIBfOLoNHPvw7a21ekMOsoeGmqQ8fMREwK5Wxlq1UiQAxunFxhvtwVSRMDEjpfkedZbVBJHGoOx29uEgkXSuEHdVqPv0yKqpcJhJzdctFKA9v7Zn4H4aXskETvw-l950hOrnMzAuuNNy0LBF10DiTo1-W7YV2zO3ekru9dh4TH0_FlrmJr6TNXR_EQhCbOdhmuiele7F6Ry6g7CgSQnc" 
-                alt="Air Terjun" width={300} height={160} sizes="100vw" className="w-full h-full object-cover" />
-                <div className="absolute top-2 right-2 bg-primary-container text-on-primary-container px-3 py-1 rounded-full text-lg">Wisata</div>
-              </div>
-              <div className="p-stack-md">
-                <h3 className="text-lg font-bold text-on-surface mb-unit">Air Terjun Banyu Bening</h3>
-                <p className="text-[14px] text-on-surface-variant line-clamp-2">Destinasi wisata alam yang sejuk dan asri, cocok untuk rekreasi keluarga di akhir pekan.</p>
-              </div>
-            </div>
+          {(!products || products.length === 0) ? (
+            <p className="font-body-md text-body-md text-on-surface-variant">Belum ada Produk UMKM desa.</p>
+          ) : (
+            <div className="flex flex-row overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
+                {products.slice(0, 6).map((product) => (
+                <div key={product.product.id} className="snap-center shrink-0 min-w-[250px] md:min-w-[280px]">
+                  <ProductCard product={product.product} store={product.store} isAuth={false} />
+                </div>
+              ))}
+            </div> 
+          )}
+        </section>
+        {/* Wisata Section */}
+        <section className="w-full px-margin-mobile py-stack-lg bg-surface">
+          <div className="flex items-center justify-between mb-stack-md">
+            <h2 className="text-2xl font-bold text-primary">Wisata Desa</h2>
+            <Link className="lg text-secondary hover:underline flex items-center" href="/tour">
+              Lihat Paket Wisata <ArrowRight className="w-4 h-4 ml-1" />
+            </Link>
           </div>
+          {(!destinations || destinations.length === 0) ? (
+            <p className="font-body-md text-body-md text-on-surface-variant">Belum ada Destinasi Wisata desa.</p>
+          ) : (
+            <div className="flex overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
+              {destinations.slice(0, 6).map((destination) => (
+                <div key={destination.id} className="snap-center shrink-0 min-w-[250px] md:min-w-[300px]">
+                  <DestinationCard destination={destination} />
+                </div>
+              ))}
+            </div>
+          )}
         </section>
         {/* News Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-low">
@@ -170,15 +181,15 @@ export default async function Home() {
       </main>
       <footer className="w-full py-stack-lg px-margin-mobile grid grid-cols-1 gap-gutter bg-surface-container-highest border-t-2 border-primary">
         <div>
-          <div className="font-headline-md text-headline-md font-bold text-primary mb-stack-sm">Desa Sejahtera</div>
-          <p className="font-body-md text-body-md text-on-surface mb-stack-md">Pemerintah Desa Sejahtera. Melayani dengan Amanah.</p>
-          <p className="font-label-lg text-label-lg text-on-surface-variant">© 2024 Pemerintah Desa Sejahtera.</p>
+          <div className="font-headline-md text-headline-md font-bold text-primary mb-stack-sm">Desa Tumbrep</div>
+          <p className="font-body-md text-body-md text-on-surface mb-stack-md">Pemerintah Desa Tumbrep. Melayani dengan Amanah.</p>
+          <p className="font-label-lg text-label-lg text-on-surface-variant">© 2024 Pemerintah Desa Tumbrep.</p>
         </div>
         <div className="flex flex-col gap-unit">
           <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Jam Operasional: 08:00 - 16:00</Link>
-          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Lokasi Kantor</Link>
-          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Kontak Darurat</Link>
-          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Peta Desa</Link>
+          {/* <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Lokasi Kantor</Link>
+          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Kontak Darurat</Link> */}
+          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="/map">Peta Desa</Link>
         </div>
       </footer>
     </div>

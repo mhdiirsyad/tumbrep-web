@@ -12,6 +12,11 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Skeleton } from "@/components/ui/skeleton"
 import { Suspense } from "react"
 
+export const metadata = {
+    title: "Tumbrep | Paket Wisata",
+    description: "Paket wisata Desa Tumbrep",
+}
+
 const TourSkeleton = () => {
     return (
         <div className="max-w-3xl mx-auto py-8 px-4">

@@ -11,6 +11,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+export const metadata = {
+    title: "Tumbrep | Katalog Produk",
+    description: "Katalog produk UMKM Desa Tumbrep",
+}
+
 export default async function PublicDetailProductPage(
     {params} : {params: Promise<{id: string}>}
 ) {

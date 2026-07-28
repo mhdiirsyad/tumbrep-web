@@ -1,6 +1,11 @@
 import { getPublicProducts } from "@/lib/actions/product.action";
 import SearchCatalog from "@/components/app/search-catalog";
 
+export const metadata = {
+    title: "Tumbrep | Katalog Produk",
+    description: "Katalog produk UMKM Desa Tumbrep",
+}
+
 export default async function CatalogProductPage() {
     const { products } = await getPublicProducts()
 

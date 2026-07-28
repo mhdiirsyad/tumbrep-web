@@ -12,12 +12,13 @@ export type DestinationWithLocation = Destination & { location: MapMarker | null
 
 interface DestinationCardProps {
     destination: DestinationWithLocation
+    isAdmin?: boolean
 }
 
 /**
  * Kartu destinasi untuk halaman admin (Edit + Hapus).
  */
-export default function DestinationCard({ destination }: DestinationCardProps) {
+export default function DestinationCard({ destination, isAdmin }: DestinationCardProps) {
     return (
         <Card className="w-full gap-4 overflow-hidden pt-0 h-full">
             <div className="relative aspect-video w-full bg-surface-container">
@@ -51,14 +52,16 @@ export default function DestinationCard({ destination }: DestinationCardProps) {
                 )}
             </CardHeader>
 
-            <CardFooter>
-                <div className="w-full flex gap-2 justify-end">
-                    <Link href={`/admin/destination/${destination.id}/edit`}>
-                        <Button variant="outline" size="sm">Edit</Button>
-                    </Link>
-                    <DeleteDialogButton id={destination.id} name={destination.name} type="destination" />
-                </div>
-            </CardFooter>
+            {isAdmin && (
+                <CardFooter>
+                    <div className="w-full flex gap-2 justify-end">
+                        <Link href={`/admin/destination/${destination.id}/edit`}>
+                            <Button variant="outline" size="sm">Edit</Button>
+                        </Link>
+                        <DeleteDialogButton id={destination.id} name={destination.name} type="destination" />
+                    </div>
+                </CardFooter>
+            )}
         </Card>
     )
 }

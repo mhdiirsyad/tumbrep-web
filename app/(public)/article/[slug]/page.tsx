@@ -7,6 +7,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
+export const metadata = {
+    title: "Tumbrep | Berita",
+    description: "Berita dan informasi terkini seputar desa",
+}
+
 const ArticleSkeleton = () => {
     return (
         <article>

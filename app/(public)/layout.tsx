@@ -1,7 +1,7 @@
 'use client'
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
-import { Contact, House, MapPin, Menu, MountainSnow, Newspaper, Package } from "lucide-react";
+import { House, MapPin, Menu, MountainSnow, Newspaper, Package } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
@@ -12,8 +12,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         { name: 'Katalog', href: '/catalog', icon: <Package className="h-8 w-8" /> },
         { name: 'Berita', href: '/article', icon: <Newspaper className="h-8 w-8" /> },
         { name: 'Wisata', href: '/tour', icon: <MountainSnow className="h-8 w-8" /> },
-        { name: 'Map', href: '/map', icon: <MapPin className="h-8 w-8" /> },
-        { name: 'Contact', href: '/contact', icon: <Contact className="h-8 w-8" /> },
+        { name: 'Peta', href: '/map', icon: <MapPin className="h-8 w-8" /> },
     ];
     const pathname = usePathname();
     return (

@@ -36,7 +36,7 @@ export default function ProductCard({ product, store, isAuth = false, role }: Pr
   };
 
   const card = (
-    <Card className="mx-auto w-full max-w-sm gap-4 overflow-hidden pt-0" size="sm">
+    <Card className="mx-auto w-full h-full gap-4 overflow-hidden pt-0" size="sm">
       <div className="relative aspect-square w-full">
         <Image
           src={product.imageUrl}
