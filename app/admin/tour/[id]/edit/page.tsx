@@ -1,4 +1,4 @@
-import TourForm from "@/components/app/tour-form"
+import TourForm from "@/components/app/form/tour-form"
 import { TourWithDests } from "@/components/app/tour-card"
 import { getDestinations, getTourPackageById } from "@/lib/actions/tour-dest.action"
 import { notFound } from "next/navigation"

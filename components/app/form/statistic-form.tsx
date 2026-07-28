@@ -3,7 +3,7 @@
 import { addStatistic, updateStatistic } from "@/lib/actions/statistic.action"
 import { Statistic } from "@/lib/db/schema/statistic"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useActionState, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,28 +18,26 @@ type StatisticFormProps = {
 export default function StatisticForm({ statistic }: StatisticFormProps) {
     const router = useRouter()
     const isEdit = !!statistic
-    const [isSubmitting, setIsSubmitting] = useState(false)
     const [category, setCategory] = useState(statistic?.category ?? '')
+    const [, formAction, isPending] = useActionState(
+        async (_prev: void, formData: FormData) => {
+            const result = isEdit
+                ? await updateStatistic(statistic.id, formData)
+                : await addStatistic(formData)
 
-    async function handleSubmit(formData: FormData) {
-        setIsSubmitting(true)
-
-        const result = isEdit
-            ? await updateStatistic(statistic.id, formData)
-            : await addStatistic(formData)
-
-        if (result.error) {
-            toast.error(result.error, { position: 'top-right' })
-        } else {
-            toast.success(isEdit ? 'Statistik berhasil diperbarui' : 'Statistik berhasil ditambahkan', { position: 'top-right' })
-            router.push('/admin/statistic')
-            router.refresh()
-        }
-        setIsSubmitting(false)
-    }
+            if (result.error) {
+                toast.error(result.error, { position: 'top-right' })
+            } else {
+                toast.success(isEdit ? 'Statistik berhasil diperbarui' : 'Statistik berhasil ditambahkan', { position: 'top-right' })
+                router.push('/admin/statistic')
+                router.refresh()
+            }
+        },
+        undefined
+    )
 
     return (
-        <form action={handleSubmit} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
+        <form action={formAction} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
             <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Kategori <span className="text-red-500">*</span></label>
                 <Input
@@ -56,11 +54,10 @@ export default function StatisticForm({ statistic }: StatisticFormProps) {
                             key={preset}
                             type="button"
                             onClick={() => setCategory(preset)}
-                            className={`px-3 py-1 rounded-full border text-xs transition-colors ${
-                                category === preset
+                            className={`px-3 py-1 rounded-full border text-xs transition-colors ${category === preset
                                     ? 'bg-primary text-on-primary border-primary'
                                     : 'bg-surface text-on-surface-variant border-outline-variant hover:border-primary'
-                            }`}
+                                }`}
                         >
                             {preset}
                         </button>
@@ -85,8 +82,8 @@ export default function StatisticForm({ statistic }: StatisticFormProps) {
                 </div>
             </div>
 
-            <Button type="submit" disabled={isSubmitting} className="w-full mt-2 py-6 text-md">
-                {isSubmitting ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Statistik')}
+            <Button type="submit" disabled={isPending} className="w-full mt-2 py-6 text-md">
+                {isPending ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Statistik')}
             </Button>
         </form>
     )

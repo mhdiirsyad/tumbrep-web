@@ -1,4 +1,4 @@
-import TourForm from "@/components/app/tour-form"
+import TourForm from "@/components/app/form/tour-form"
 import { getDestinations } from "@/lib/actions/tour-dest.action"
 
 export default async function AdminAddTourPage() {

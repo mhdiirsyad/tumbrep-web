@@ -1,4 +1,4 @@
-import DestinationForm from "@/components/app/destination-form"
+import DestinationForm from "@/components/app/form/destination-form"
 import { getDestinationById } from "@/lib/actions/destination.action"
 import { notFound } from "next/navigation"
 

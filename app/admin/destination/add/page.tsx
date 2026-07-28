@@ -1,4 +1,4 @@
-import DestinationForm from "@/components/app/destination-form"
+import DestinationForm from "@/components/app/form/destination-form"
 
 export default function AdminAddDestinationPage() {
     return (

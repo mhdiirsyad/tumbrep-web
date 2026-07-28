@@ -1,4 +1,4 @@
-import SignUpForm from "@/components/app/signup-form"
+import SignUpForm from "@/components/app/form/signup-form"
 
 export default async function SignUpPage() {
 

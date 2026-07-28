@@ -1,4 +1,4 @@
-import ArticleForm from "@/components/app/article-form"
+import ArticleForm from "@/components/app/form/article-form"
 
 export default function AdminAddArticlePage() {
     return (

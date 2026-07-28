@@ -33,30 +33,13 @@ export async function updateSession(request: NextRequest) {
     const { data } = await supabase.auth.getClaims()
     const authUser = data?.claims
 
-    // Set user ID header jika login
+    // Set user ID + role header jika login.
+    // Role dibaca dari claim `user_role` di JWT (di-inject oleh
+    // custom_access_token_hook dari public.user) — tanpa query DB.
     if (authUser?.sub) {
         supabaseResponse.headers.set("X-User-ID", authUser.sub)
-
-        try {
-            // Query role dari public.user table
-            const { data: userData, error } = await supabase
-                .from("user")
-                .select("role")
-                .eq("id", authUser.sub)
-                .single()
-
-            if (!error && userData?.role) {
-                supabaseResponse.headers.set("X-User-Role", userData.role)
-                console.log(`[Auth] User ${authUser.sub} role: ${userData.role}`)
-            } else {
-                // Default ke merchant jika query gagal
-                supabaseResponse.headers.set("X-User-Role", "merchant")
-                console.log(`[Auth] User ${authUser.sub} role query failed, defaulting to merchant`)
-            }
-        } catch (err) {
-            console.error("[Auth] Error fetching user role:", err)
-            supabaseResponse.headers.set("X-User-Role", "merchant")
-        }
+        // Token lama (sebelum hook aktif) belum punya claim -> fallback merchant.
+        supabaseResponse.headers.set("X-User-Role", (authUser.user_role as string) ?? "merchant")
     } else {
         // Guest/tidak login
         supabaseResponse.headers.set("X-User-Role", "guest")

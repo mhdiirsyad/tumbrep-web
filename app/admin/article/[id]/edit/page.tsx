@@ -1,4 +1,4 @@
-import ArticleForm from "@/components/app/article-form"
+import ArticleForm from "@/components/app/form/article-form"
 import { getArticleById } from "@/lib/actions/article.action"
 import { notFound } from "next/navigation"
 

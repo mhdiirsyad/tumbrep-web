@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "../supabase/server"
 import { checkAdmin } from "../auth/check-admin"
 
-export async function registerMerchant(formData: FormData) {
+export async function registerMerchant(_prevState: {error: string} | null, formData: FormData) {
     const supabase = await createClient()
 
     const email = formData.get('email') as string
@@ -17,10 +17,6 @@ export async function registerMerchant(formData: FormData) {
             error: 'Email atau password perlu diisi'
         }
     }
-
-    console.log("URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
-    console.log("URL:", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-    console.log("Mencoba mendaftarkan:", email);
 
     const { error } = await supabase.auth.signUp({
         email,
@@ -43,7 +39,10 @@ export async function registerMerchant(formData: FormData) {
     redirect('/merchant/dashboard')
 }
 
-export async function loginMerchant(formData: FormData) {
+export async function loginMerchant(
+    _prevState: { error: string } | null,
+    formData: FormData
+) {
     const supabase = await createClient()
 
     const email = formData.get('email') as string
@@ -55,23 +54,18 @@ export async function loginMerchant(formData: FormData) {
         }
     }
 
-    console.log("URL:", process.env.NEXT_PUBLIC_SUPABASE_URL);
-    console.log("URL:", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-    console.log("Mencoba mendaftarkan:", email);
-
     const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
     })
 
     if(error) {
-        console.log('test error', error)
         return {
             error: error.message
         }
     }
     const isAdmin = await checkAdmin()
-    if(isAdmin) redirect('/admin/article')
+    if(isAdmin) redirect('/admin')
 
     redirect('/merchant/dashboard')
 }

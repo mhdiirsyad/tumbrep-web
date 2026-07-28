@@ -6,14 +6,13 @@ import { MapMarker } from "@/lib/db/schema/map-marker"
 import { ImagePlus, X } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { ChangeEvent, useState } from "react"
+import { ChangeEvent, useActionState, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import LocationPicker from "@/components/merchant/location-picker"
-
-const FILE_SIZE = 1024 * 1024
+import { FILE_SIZE } from "@/lib/constants/file-size"
 
 type DestinationFormProps = {
     destination?: Destination & { location: MapMarker | null } // ada = mode edit
@@ -22,7 +21,6 @@ type DestinationFormProps = {
 export default function DestinationForm({ destination }: DestinationFormProps) {
     const router = useRouter()
     const isEdit = !!destination
-    const [isSubmitting, setIsSubmitting] = useState(false)
     const [fileError, setFileError] = useState<string | null>(null)
     const [imagePreview, setImagePreview] = useState<string | null>(destination?.imageUrl ?? null)
     const [coordinates, setCoordinates] = useState({ lng: 0, lat: 0 })
@@ -47,26 +45,28 @@ export default function DestinationForm({ destination }: DestinationFormProps) {
         if (fileInput) fileInput.value = ''
     }
 
-    async function handleSubmit(formData: FormData) {
-        if (fileError) return
-        setIsSubmitting(true)
+    const [, formAction, isPending] = useActionState(
+        async (_prev: void, formData: FormData) => {
+            if (fileError) return
 
-        const result = isEdit
-            ? await updateDestination(destination.id, formData)
-            : await addDestination(formData)
+            const result = isEdit
+                ? await updateDestination(destination.id, formData)
+                : await addDestination(formData)
 
-        if (result.error) {
-            toast.error(result.error, { position: 'top-right' })
-        } else {
-            toast.success(isEdit ? 'Destinasi berhasil diperbarui' : 'Destinasi berhasil ditambahkan', { position: 'top-right' })
-            router.push('/admin/destination')
-            router.refresh()
-        }
-        setIsSubmitting(false)
-    }
+            if (result.error) {
+                toast.error(result.error, { position: 'top-right' })
+            } else {
+                toast.success(isEdit ? 'Destinasi berhasil diperbarui' : 'Destinasi berhasil ditambahkan', { position: 'top-right' })
+                router.push('/admin/destination')
+                router.refresh()
+            }
+        },
+        undefined
+    )
+
 
     return (
-        <form action={handleSubmit} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
+        <form action={formAction} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
             {/* Area Upload & Preview Gambar (opsional) */}
             <div className="flex flex-col gap-3">
                 <label className="text-sm font-medium">Foto Destinasi</label>
@@ -124,8 +124,8 @@ export default function DestinationForm({ destination }: DestinationFormProps) {
             <input type="hidden" name="latitude" value={coordinates.lat} />
             <input type="hidden" name="longitude" value={coordinates.lng} />
 
-            <Button type="submit" disabled={isSubmitting || !!fileError} className="w-full mt-2 py-6 text-md">
-                {isSubmitting ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Destinasi')}
+            <Button type="submit" disabled={isPending || !!fileError} className="w-full mt-2 py-6 text-md">
+                {isPending ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Simpan Destinasi')}
             </Button>
         </form>
     )

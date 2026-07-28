@@ -5,13 +5,12 @@ import { Article } from "@/lib/db/schema/article"
 import { ImagePlus, X } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { ChangeEvent, useState } from "react"
+import { ChangeEvent, useActionState, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-
-const FILE_SIZE = 1024 * 1024
+import { FILE_SIZE } from "@/lib/constants/file-size"
 
 type ArticleFormProps = {
     article?: Article // ada = mode edit, tidak ada = mode tambah
@@ -20,7 +19,6 @@ type ArticleFormProps = {
 export default function ArticleForm({ article }: ArticleFormProps) {
     const router = useRouter()
     const isEdit = !!article
-    const [isSubmitting, setIsSubmitting] = useState(false)
     const [fileError, setFileError] = useState<string | null>(null)
     // Mode edit: preview awal pakai thumbnail lama dari DB
     const [imagePreview, setImagePreview] = useState<string | null>(article?.thumbnailUrl ?? null)
@@ -45,26 +43,27 @@ export default function ArticleForm({ article }: ArticleFormProps) {
         if (fileInput) fileInput.value = ''
     }
 
-    async function handleSubmit(formData: FormData) {
-        if (fileError) return
-        setIsSubmitting(true)
+    const [, formAction, isPending] = useActionState(
+        async (_prev: void, formData: FormData) => {
+            if (fileError) return
 
-        const result = isEdit
-            ? await updateArticle(article.id, formData)
-            : await addArticle(formData)
+            const result = isEdit
+                ? await updateArticle(article.id, formData)
+                : await addArticle(formData)
 
-        if (result.error) {
-            toast.error(result.error, { position: 'top-right' })
-        } else {
-            toast.success(isEdit ? 'Artikel berhasil diperbarui' : 'Artikel berhasil ditambahkan', { position: 'top-right' })
-            router.push('/admin/article')
-            router.refresh()
-        }
-        setIsSubmitting(false)
-    }
+            if (result.error) {
+                toast.error(result.error, { position: 'top-right' })
+            } else {
+                toast.success(isEdit ? 'Artikel berhasil diperbarui' : 'Artikel berhasil ditambahkan', { position: 'top-right' })
+                router.push('/admin/article')
+                router.refresh()
+            }
+        },
+        undefined
+    )
 
     return (
-        <form action={handleSubmit} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
+        <form action={formAction} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
             {/* Area Upload & Preview Thumbnail (opsional) */}
             <div className="flex flex-col gap-3">
                 <label className="text-sm font-medium">Thumbnail Artikel</label>
@@ -115,8 +114,8 @@ export default function ArticleForm({ article }: ArticleFormProps) {
                 <Textarea name="content" required placeholder="Tulis isi berita di sini..." rows={10} defaultValue={article?.content} />
             </div>
 
-            <Button type="submit" disabled={isSubmitting || !!fileError} className="w-full mt-2 py-6 text-md">
-                {isSubmitting ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Terbitkan Artikel')}
+            <Button type="submit" disabled={isPending || !!fileError} className="w-full mt-2 py-6 text-md">
+                {isPending ? 'Menyimpan...' : (isEdit ? 'Simpan Perubahan' : 'Terbitkan Artikel')}
             </Button>
         </form>
     )

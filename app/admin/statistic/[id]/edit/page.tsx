@@ -1,4 +1,4 @@
-import StatisticForm from "@/components/app/statistic-form"
+import StatisticForm from "@/components/app/form/statistic-form"
 import { getStatisticById } from "@/lib/actions/statistic.action"
 import { notFound } from "next/navigation"
 

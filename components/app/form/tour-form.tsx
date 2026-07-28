@@ -5,7 +5,7 @@ import { Destination } from "@/lib/db/schema/destination"
 import { TourWithDests } from "@/components/app/tour-card"
 import { MapPin } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useActionState, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,7 +20,6 @@ type TourFormProps = {
 export default function TourForm({ destinations, tour }: TourFormProps) {
     const router = useRouter()
     const isEdit = !!tour
-    const [isSubmitting, setIsSubmitting] = useState(false)
     // Destinasi terpilih (multi): mode edit diisi dari relasi lama
     const [selectedDests, setSelectedDests] = useState<number[]>(
         tour?.tourDests.map((td) => td.destId) ?? []
@@ -32,29 +31,30 @@ export default function TourForm({ destinations, tour }: TourFormProps) {
         )
     }
 
-    async function handleSubmit(formData: FormData) {
-        if (selectedDests.length === 0) {
-            toast.error('Pilih minimal satu destinasi', { position: 'top-right' })
-            return
-        }
-        setIsSubmitting(true)
+    const [, formAction, isSubmitting] = useActionState(
+        async (_prev: void, formData: FormData) => {
+            if (selectedDests.length === 0) {
+                toast.error('Pilih minimal satu destinasi', { position: 'top-right' })
+                return
+            }
 
-        const result = isEdit
-            ? await editTourPackage(tour.id, formData)
-            : await addTourPackage(formData)
+            const result = isEdit
+                ? await editTourPackage(tour.id, formData)
+                : await addTourPackage(formData)
 
-        if (result.error) {
-            toast.error(result.error, { position: 'top-right' })
-        } else {
-            toast.success(isEdit ? 'Paket wisata berhasil diperbarui' : 'Paket wisata berhasil ditambahkan', { position: 'top-right' })
-            router.push('/admin/tour')
-            router.refresh()
-        }
-        setIsSubmitting(false)
-    }
+            if (result.error) {
+                toast.error(result.error, { position: 'top-right' })
+            } else {
+                toast.success(isEdit ? 'Paket wisata berhasil diperbarui' : 'Paket wisata berhasil ditambahkan', { position: 'top-right' })
+                router.push('/admin/tour')
+                router.refresh()
+            }
+        },
+        undefined
+    )
 
     return (
-        <form action={handleSubmit} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
+        <form action={formAction} className="bg-white p-5 md:p-6 rounded-xl border shadow-sm flex flex-col gap-6">
             <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Nama Paket <span className="text-red-500">*</span></label>
                 <Input name="name" required placeholder="Cth: Paket Jelajah Alam Desa" defaultValue={tour?.name} />
