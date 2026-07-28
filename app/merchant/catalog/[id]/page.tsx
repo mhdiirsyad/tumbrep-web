@@ -1,7 +1,9 @@
 import DetailProductCard from "@/components/merchant/product-detail-card";
+import ProductDetailSkeleton from "@/components/merchant/product-detail-skeleton";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, EditIcon } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 export default async function DetailProductPage({params}: {params: Promise<{id: string}>}) {
     const { id } = await params
@@ -30,7 +32,9 @@ export default async function DetailProductPage({params}: {params: Promise<{id: 
                     </Link>
                 </div>
             </div>
-            <DetailProductCard productId={productId} />
+            <Suspense fallback={<ProductDetailSkeleton />}>
+                <DetailProductCard productId={productId} />
+            </Suspense>
         </div>
     )
 }

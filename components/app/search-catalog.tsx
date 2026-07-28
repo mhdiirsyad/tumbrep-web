@@ -5,8 +5,9 @@ import { Product } from "@/lib/db/schema/product";
 import ProductCard from "@/components/merchant/product-card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Search } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { Store as Merchant } from "@/lib/db/schema/store";
+import CardSkeleton from "./card-skeleton";
 
 interface SearchCatalogProps {
     initialProducts: { product: Product; store?: Merchant }[],
@@ -64,19 +65,21 @@ export default function SearchCatalog({ initialProducts, role }: SearchCatalogPr
             </div>
 
             {/* Grid Produk */}
-            {results.length === 0 ? (
-                <div className="text-center py-12">
-                    <p className="text-gray-500">
-                        {query ? `Tidak ada produk yang cocok dengan "${query}"` : "Tidak ada produk"}
-                    </p>
-                </div>
-            ) : (
-                <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {results.map((r) => (
-                        <ProductCard key={r.product.id} product={r.product} store={r.store} isAuth={false} role={role} />
-                    ))}
-                </div>
-            )}
+            <Suspense fallback={<CardSkeleton />}>
+                {results.length === 0 ? (
+                    <div className="text-center py-12">
+                        <p className="text-gray-500">
+                            {query ? `Tidak ada produk yang cocok dengan "${query}"` : "Tidak ada produk"}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        {results.map((r) => (
+                            <ProductCard key={r.product.id} product={r.product} store={r.store} isAuth={false} role={role} />
+                        ))}
+                    </div>
+                )}
+            </Suspense>
         </div>
     );
 }

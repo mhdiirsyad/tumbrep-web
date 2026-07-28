@@ -1,9 +1,30 @@
 import { formatArticleDate } from "@/components/app/article-card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { getArticleBySlug } from "@/lib/actions/article.action"
 import { Calendar, ChevronLeft, UserRound } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
+
+const ArticleSkeleton = () => {
+    return (
+        <article>
+            <Skeleton className="h-8 w-3/4 mb-3" />
+            <div className="flex items-center gap-4 text-sm text-outline mb-6">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-20" />
+            </div>
+
+            <Skeleton className="h-64 w-full mb-6" />
+
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-full mb-2" />
+        </article>
+    )
+}
 
 export default async function PublicArticleDetailPage(
     { params }: { params: Promise<{ slug: string }> }
@@ -21,39 +42,41 @@ export default async function PublicArticleDetailPage(
                 Kembali ke Berita
             </Link>
 
-            <article>
-                <h1 className="text-2xl md:text-3xl font-bold text-on-surface leading-tight mb-3">
-                    {article.title}
-                </h1>
+            <Suspense fallback={<ArticleSkeleton />}>
+                <article>
+                    <h1 className="text-2xl md:text-3xl font-bold text-on-surface leading-tight mb-3">
+                        {article.title}
+                    </h1>
 
-                <div className="flex items-center gap-4 text-sm text-outline mb-6">
-                    <span className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4 text-secondary" />
-                        {formatArticleDate(article.createdAt)}
-                    </span>
-                    <span className="flex items-center gap-1">
-                        <UserRound className="w-4 h-4 text-secondary" />
-                        {article.author}
-                    </span>
-                </div>
-
-                {article.thumbnailUrl && (
-                    <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-6 bg-surface-container">
-                        <Image
-                            src={article.thumbnailUrl}
-                            alt={article.title}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 768px"
-                            className="object-cover"
-                            priority
-                        />
+                    <div className="flex items-center gap-4 text-sm text-outline mb-6">
+                        <span className="flex items-center gap-1">
+                            <Calendar className="w-4 h-4 text-secondary" />
+                            {formatArticleDate(article.createdAt)}
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <UserRound className="w-4 h-4 text-secondary" />
+                            {article.author}
+                        </span>
                     </div>
-                )}
 
-                <div className="text-on-surface-variant leading-relaxed whitespace-pre-line">
-                    {article.content}
-                </div>
-            </article>
+                    {article.thumbnailUrl && (
+                        <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-6 bg-surface-container">
+                            <Image
+                                src={article.thumbnailUrl}
+                                alt={article.title}
+                                fill
+                                sizes="(max-width: 768px) 100vw, 768px"
+                                className="object-cover"
+                                priority
+                            />
+                        </div>
+                    )}
+
+                    <div className="text-on-surface-variant leading-relaxed whitespace-pre-line">
+                        {article.content}
+                    </div>
+                </article>
+            </Suspense>
         </div>
     )
 }

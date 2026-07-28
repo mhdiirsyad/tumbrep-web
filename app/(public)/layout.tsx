@@ -22,7 +22,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 <header className="flex items-center justify-between w-full">
                     <h1 className="text-xl font-bold text-primary">Tumbrep</h1>
                     <Button variant="outline" size="sm">
-                        <Link href='/auth/login'>Login</Link>
+                        <Link href='/auth/sign-in'>Login</Link>
                     </Button>
                 </header>
                 {/* Drawer */}

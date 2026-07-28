@@ -2,7 +2,7 @@
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ChevronDown, Search, VerifiedIcon, X } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { Store } from "@/lib/db/schema";
 import { getAllMerchants } from "@/lib/actions/admin.action";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { Avatar, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
+import CardSkeleton from "./card-skeleton";
 
 export default function SearchMerchant({ initialMerchants }: { initialMerchants: { stores: Store, productCount: number }[] | undefined }) {
     const [query, setQuery] = useState({
@@ -96,44 +97,46 @@ export default function SearchMerchant({ initialMerchants }: { initialMerchants:
             </div>
 
             {/* Grid Produk */}
-            {results?.length === 0 ? (
-                <div className="text-center py-12">
-                    <p className="text-gray-500">
-                        {query.name ? `Tidak ada merchant yang cocok dengan "${query.name}"` : "Tidak ada merchant"}
-                    </p>
-                </div>
-            ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {results?.map((merchant) => (
-                        <Link key={merchant.stores.id} href={`/admin/merchant/${merchant.stores.id}`}>
-                            <Card className="flex flex-col gap-4">
-                                <CardContent className="flex flex-col gap-2 items-center justify-center">
-                                    <Avatar className="w-24 h-24">
-                                        <AvatarImage src={merchant.stores.profile || 'default.png'} alt="Profile" />
-                                    </Avatar>
-                                    <div className="flex flex-row flex-wrap items-center justify-center gap-2">
-                                        <p className="font-semibold text-xl">{merchant.stores.name}</p>
-                                        <Badge variant={merchant.stores.is_verified ? "default" : "destructive"}>
-                                            {merchant.stores.is_verified ? (
-                                                <>
-                                                    <VerifiedIcon />
-                                                    Verified
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <X />
-                                                    Not Verified
-                                                </>
-                                            )}
-                                        </Badge>
-                                    </div>
-                                    <p className="text-gray-500">{merchant.productCount} produk</p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                    ))}
-                </div>
-            )}
+            <Suspense fallback={<CardSkeleton />}>
+                {results?.length === 0 ? (
+                    <div className="text-center py-12">
+                        <p className="text-gray-500">
+                            {query.name ? `Tidak ada merchant yang cocok dengan "${query.name}"` : "Tidak ada merchant"}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {results?.map((merchant) => (
+                            <Link key={merchant.stores.id} href={`/admin/merchant/${merchant.stores.id}`}>
+                                <Card className="flex flex-col gap-4">
+                                    <CardContent className="flex flex-col gap-2 items-center justify-center">
+                                        <Avatar className="w-24 h-24">
+                                            <AvatarImage src={merchant.stores.profile || 'default.png'} alt="Profile" />
+                                        </Avatar>
+                                        <div className="flex flex-row flex-wrap items-center justify-center gap-2">
+                                            <p className="font-semibold text-xl">{merchant.stores.name}</p>
+                                            <Badge variant={merchant.stores.is_verified ? "default" : "destructive"}>
+                                                {merchant.stores.is_verified ? (
+                                                    <>
+                                                        <VerifiedIcon />
+                                                        Verified
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <X />
+                                                        Not Verified
+                                                    </>
+                                                )}
+                                            </Badge>
+                                        </div>
+                                        <p className="text-gray-500">{merchant.productCount} produk</p>
+                                    </CardContent>
+                                </Card>
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </Suspense>
         </div>
     );
 }
