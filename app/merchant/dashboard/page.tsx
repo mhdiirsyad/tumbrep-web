@@ -39,7 +39,7 @@ export default async function MerchantDashboardPage() {
                 <Clock size={64} className="mx-auto text-secondary" />
                 <h1 className="text-3xl font-bold">Toko Anda Sedang Diverifikasi</h1>
                 <p className="text-muted-foreground mt-2">
-                    Terima kasih telah mendaftar. Tim kami sedang meninjau informasi toko Anda. Proses verifikasi biasanya memakan waktu 1-3 hari kerja. Anda akan menerima notifikasi melalui email atau WhatsApp setelah verifikasi selesai.
+                    Terima kasih telah mendaftar. Tim kami sedang meninjau informasi toko Anda. Proses verifikasi biasanya memakan waktu 1-3 hari kerja.
                 </p>
             </div>
         )

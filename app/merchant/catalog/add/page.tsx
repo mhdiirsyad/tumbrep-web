@@ -9,6 +9,24 @@ export default async function AddProductPage() {
 
     if(!isAuth) redirect('/auth/sign-in')
     if(!store) redirect('/merchant/dashboard')
+    if (!store.is_verified) {
+        return (
+            <div className="max-w-2xl mx-auto p-4">
+                <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                    <h2 className="text-lg font-semibold text-red-800 mb-2">Akses Ditolak</h2>
+                    <p className="text-red-700 mb-4">
+                        Toko Anda belum diverifikasi. Silakan hubungi admin untuk memverifikasi toko Anda sebelum menambah produk.
+                    </p>
+                    <Link 
+                        href="/merchant/dashboard"
+                        className="inline-block mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                    >
+                        Kembali ke Dashboard
+                    </Link>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-2xl mx-auto">

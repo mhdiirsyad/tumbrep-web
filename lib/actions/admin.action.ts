@@ -4,6 +4,7 @@ import { and, count, eq, ilike } from "drizzle-orm";
 import { db } from "../db";
 import { product, store } from "../db/schema";
 import { revalidatePath } from "next/cache";
+import { createAdminClient } from "../supabase/admin";
 
 export async function getAllMerchants(name: string="", status: boolean | undefined = undefined) {
     const trimedName = name.trim()
@@ -20,15 +21,13 @@ export async function getAllMerchants(name: string="", status: boolean | undefin
             stores: store,
             productCount: count(product.id)
         }).from(store)
-        .innerJoin(product, (eq(store.id, product.storeId)))
+        .leftJoin(product, (eq(store.id, product.storeId)))
         .where(and(...filters))
         .groupBy(store.id)
-        console.log(merchants)
 
         return {success: true, data: merchants}
     } catch (e) {
         const err = e as Error
-        console.log(err.message)
         return {success: false, error: err.message}
     }
 }
@@ -43,8 +42,24 @@ export async function getMerchantById(storeId: number) {
             },
             where: (store, {eq}) => eq(store.id, storeId)
         })
+        
         if(!merchant) return {success: true, data: null}
-        return {success: true, data: merchant}
+
+        // Fetch user metadata dari Supabase Auth
+        const supabase = createAdminClient()
+        const { data: userData, error: userError } = await supabase.auth.admin.getUserById(merchant.userId)
+
+        if (userError) {
+            return {success: true, data: { merchant, user: null }}
+        }
+
+        return {
+            success: true, 
+            data: { 
+                merchant, 
+                user: userData.user 
+            }
+        }
     } catch (e) {
         const err = e as Error
         return {success: false, error: err.message}
@@ -64,13 +79,11 @@ export async function verifyMerchant(storeId: number) {
         if(!verified) {
             return {success: false, data: null}
         }
-        console.log(storeId, verified)
 
         revalidatePath(`/admin/merchant/${storeId}`)
         return {success: true, data: verified}
     } catch(e) {
         const err = e as Error
-        console.log(err.message)
         return {success: false, error: err.message}
     }
 }

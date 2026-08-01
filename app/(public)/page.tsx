@@ -29,7 +29,7 @@ export default async function Home() {
   const statisticYear = statistics?.[0]?.year
   return (
     <div className="flex flex-col flex-1 items-center justify-center font-sans dark:bg-black bg-primary">
-      <main className="flex flex-1 w-full max-w-3xl flex-col justify-between items-center dark:bg-black sm:items-start">
+      <main className="flex flex-1 w-full flex-col justify-between items-center dark:bg-black sm:items-start">
         {/* Hero section */}
         <section className="relative w-full h-132.5 min-h-100 flex items-end pb-stack-lg px-margin-mobile">
           <div className="absolute inset-0 z-0">
@@ -115,7 +115,7 @@ export default async function Home() {
           ) : (
             <div className="flex flex-row overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
                 {products.slice(0, 6).map((product) => (
-                <div key={product.product.id} className="snap-center shrink-0 min-w-[250px] md:min-w-[280px]">
+                <div key={product.product.id} className="snap-center shrink-0 min-w-62.5 md:min-w-70">
                   <ProductCard product={product.product} store={product.store} isAuth={false} />
                 </div>
               ))}
@@ -135,7 +135,7 @@ export default async function Home() {
           ) : (
             <div className="flex overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
               {destinations.slice(0, 6).map((destination) => (
-                <div key={destination.id} className="snap-center shrink-0 min-w-[250px] md:min-w-[300px]">
+                <div key={destination.id} className="snap-center shrink-0 min-w-62.5 md:min-w-75">
                   <DestinationCard destination={destination} />
                 </div>
               ))}

@@ -8,6 +8,7 @@ import { Search } from "lucide-react";
 import { useState, useEffect, Suspense } from "react";
 import { Store as Merchant } from "@/lib/db/schema/store";
 import CardSkeleton from "./card-skeleton";
+import { Spinner } from "../ui/spinner";
 
 interface SearchCatalogProps {
     initialProducts: { product: Product; store?: Merchant }[],
@@ -54,9 +55,7 @@ export default function SearchCatalog({ initialProducts, role }: SearchCatalogPr
                     />
                     <InputGroupAddon>
                         {isLoading ? (
-                            <div className="animate-spin">
-                                <Search className="w-5 h-5" />
-                            </div>
+                            <Spinner />
                         ) : (
                             <Search />
                         )}

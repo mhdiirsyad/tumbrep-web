@@ -12,6 +12,7 @@ import { Badge } from "../ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import CardSkeleton from "./card-skeleton";
+import { Spinner } from "../ui/spinner";
 
 export default function SearchMerchant({ initialMerchants }: { initialMerchants: { stores: Store, productCount: number }[] | undefined }) {
     const [query, setQuery] = useState({
@@ -56,9 +57,7 @@ export default function SearchMerchant({ initialMerchants }: { initialMerchants:
                     />
                     <InputGroupAddon>
                         {isLoading ? (
-                            <div className="animate-spin">
-                                <Search className="w-5 h-5" />
-                            </div>
+                            <Spinner />
                         ) : (
                             <Search />
                         )}

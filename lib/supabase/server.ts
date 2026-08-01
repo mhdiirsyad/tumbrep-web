@@ -19,7 +19,6 @@ export async function createClient() {
                             cookiesStore.set(name, value, options)
                         )
                     } catch {
-                        console.log(cookiesStore.getAll())
                     }
                 },
             },

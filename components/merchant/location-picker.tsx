@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { MapPin, Navigation } from "lucide-react";
 import { Map, MapControls, MapMarker, MapRef, MarkerContent } from "../ui/map";
+import { toast } from "sonner";
 
 const DEFAULT_LNG = 109.815260;
 const DEFAULT_LAT = -7.056659;
@@ -64,8 +65,8 @@ export default function LocationPicker({
                 })
                 onLocationChange(longitude, latitude)
                 setIsLocating(false)
-            }, (error) => {
-                console.error("Gagal mendapatkan lokasi: ", error)
+            }, () => {
+                toast.error("Gagal mendeteksi lokasi. Silakan izinkan akses lokasi di browser Anda.")
                 setIsLocating(false)
             }, {
                 enableHighAccuracy: true,

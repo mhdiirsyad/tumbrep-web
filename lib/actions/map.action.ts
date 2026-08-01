@@ -20,7 +20,6 @@ export async function getAllMarkers() {
         return {success: true, data: markers}
     } catch (e) {
         const err = e as Error
-        console.log(err.message)
         return {success: false, error: err.message}
     }
 }

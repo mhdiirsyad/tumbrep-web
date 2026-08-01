@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -29,18 +29,18 @@ const DELETE_ACTIONS = {
  * Tombol hapus + dialog konfirmasi, reusable untuk artikel & paket wisata.
  */
 export default function DeleteDialogButton({ id, name, type, size = 'sm' }: DeleteDialogButtonProps) {
-    const [isDeleting, setIsDeleting] = useState(false)
     const { action, label, successMsg } = DELETE_ACTIONS[type]
+    const [isPending, startTransition] = useTransition()
 
     const handleDelete = async () => {
-        setIsDeleting(true)
-        const result = await action(id)
-        if (result.success) {
-            toast.success(successMsg, { position: 'top-right' })
-        } else {
-            toast.error(result.error || `Gagal menghapus ${label}`, { position: 'top-right' })
-        }
-        setIsDeleting(false)
+        startTransition(async () => {
+            const result = await action(id)
+            if (result.success) {
+                toast.success(successMsg, { position: 'top-right' })
+            } else {
+                toast.error(result.error || `Gagal menghapus ${label}`, { position: 'top-right' })
+            }
+        })
     }
 
     return (
@@ -60,8 +60,8 @@ export default function DeleteDialogButton({ id, name, type, size = 'sm' }: Dele
                         <Button variant="outline">Batal</Button>
                     </DialogClose>
                     <DialogClose asChild>
-                        <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-                            {isDeleting ? 'Menghapus...' : 'Hapus'}
+                        <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
+                            {isPending ? 'Menghapus...' : 'Hapus'}
                         </Button>
                     </DialogClose>
                 </DialogFooter>

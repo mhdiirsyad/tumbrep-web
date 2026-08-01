@@ -30,7 +30,6 @@ export async function registerMerchant(_prevState: {error: string} | null, formD
     })
 
     if(error) {
-        console.log('test error', error)
         return {
             error: error.message
         }
@@ -61,10 +60,10 @@ export async function loginMerchant(
 
     if(error) {
         return {
-            error: error.message
+            error: "Email atau Password tidak sesuai"
         }
     }
-    const isAdmin = await checkAdmin()
+    const {isAdmin} = await checkAdmin()
     if(isAdmin) redirect('/admin')
 
     redirect('/merchant/dashboard')

@@ -22,11 +22,18 @@ export async function getMerchantProducts() {
 
 export async function addProduct(formData: FormData, storeId: number) {
     try {
+        const { isAuth, store } = await checkUserStore()
+        if (!isAuth || !store) {
+            throw new Error('Tidak memiliki akses')
+        }
+        if (!store.is_verified) {
+            throw new Error('Toko Anda belum diverifikasi. Silakan hubungi admin untuk verifikasi.')
+        }
+
         const name = formData.get('name') as string
         const description = formData.get('description') as string
         const price = Number(formData.get('price'))
         const imageFile = formData.get('image') as File
-        console.log(imageFile)
 
         if(!name || !description || !price || imageFile.size === 0) {
             throw new Error('Data Produk tidak lengkap')
@@ -62,6 +69,9 @@ export async function deleteProduct(productId: number) {
         if (!isAuth || !store) {
             throw new Error('Tidak memiliki akses')
         }
+        if (!store.is_verified) {
+            throw new Error('Toko Anda belum diverifikasi. Silakan hubungi admin untuk verifikasi.')
+        }
 
         const [deleted] = await db.delete(product)
             .where(and(
@@ -91,6 +101,9 @@ export async function updateProduct(productId: number, formData: FormData) {
     try {
         const {isAuth, store} = await checkUserStore();
         if(!isAuth || !store) throw new Error('Tidak memiliki akses')
+        if (!store.is_verified) {
+            throw new Error('Toko Anda belum diverifikasi. Silakan hubungi admin untuk verifikasi.')
+        }
             
         const name = formData.get('name') as string
         const description = formData.get('description') as string

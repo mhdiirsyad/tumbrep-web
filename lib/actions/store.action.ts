@@ -28,7 +28,9 @@ export async function checkUserStore() {
     }
 }
 
-export async function createStore(formData: FormData) {
+export async function createStore(
+    formData: FormData
+) {
     try {
         const supabase = await createClient()
         const {data: {user}} = await supabase.auth.getUser()
@@ -79,7 +81,6 @@ export async function createStore(formData: FormData) {
         return {'success': true}
     } catch (e) {
         const err = e as UploadApiErrorResponse
-        console.log(err.message)
         return {
             'success': false,
             'error': err.message,

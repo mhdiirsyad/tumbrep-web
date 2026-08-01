@@ -43,8 +43,6 @@ export default async function CatalogProdukPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {products.map((product) => (
             <ProductCard product={product} key={product.id} isAuth={true} role="merchant" />
-            // <Link href={`/merchant/catalog/${product.id}`} key={product.id}>
-            // </Link>
           ))}
         </div>
       )}

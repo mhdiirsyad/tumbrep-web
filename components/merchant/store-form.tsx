@@ -1,16 +1,15 @@
 'use client'
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import LocationPicker from "./location-picker";
 import { Button } from "../ui/button";
 import { createStore } from "@/lib/actions/store.action";
 import { toast } from "sonner";
+import { FILE_SIZE } from "@/lib/constants/file-size";
 
-const FILE_SIZE = 1*1024*1024
-export default function StoreForm({userId} : {userId: string}) {
-    const [coordinates, setCoordinates] = useState({lng: 0, lat: 0})
-    const [isSubmitting, setIsSubmitting] = useState(false)
+export default function StoreForm({ userId }: { userId: string }) {
+    const [coordinates, setCoordinates] = useState({ lng: 0, lat: 0 })
     const [fileError, setFileError] = useState<string | null>(null)
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -24,29 +23,29 @@ export default function StoreForm({userId} : {userId: string}) {
         }
     }
 
-    async function handleSubmit(formData: FormData) {
-        if(fileError) return;
-        setIsSubmitting(true)
-        const result = await createStore(formData)
-        if (result.error) {
-            toast.error(result.error, {position: 'top-right'})
-        } else {
-            toast.success('Toko berhasil dibuat! Silakan tunggu verifikasi dari admin.', {position: 'top-right'})
-        }
-        console.log(result)
-        setIsSubmitting(false)
-    }
+    const [, formAction, isPending] = useActionState(
+        async (_prev: void, formData: FormData) => {
+            if (fileError) return;
+            const result = await createStore(formData)
+            if (result.error) {
+                toast.error(result.error, { position: 'top-right' })
+            } else {
+                toast.success('Toko berhasil dibuat! Silakan tunggu verifikasi dari admin.', { position: 'top-right' })
+            }
+        },
+        undefined
+    )
 
     return (
-        <form action={handleSubmit} className="bg-white p-6 rounded-xl border shadow-sm flex flex-col gap-6">
+        <form action={formAction} className="bg-white p-6 rounded-xl border shadow-sm flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">Nama Toko / Usaha</label>
-                <Input name="name" required placeholder="Cth: Warung Makan Bu Siti" />
+                    <label className="text-sm font-medium">Nama Toko / Usaha</label>
+                    <Input name="name" required placeholder="Cth: Warung Makan Bu Siti" />
                 </div>
                 <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium">Nomor WhatsApp Aktif</label>
-                <Input name="whatsapp" required placeholder="081234567890" type="number" />
+                    <label className="text-sm font-medium">Nomor WhatsApp Aktif</label>
+                    <Input name="whatsapp" required placeholder="081234567890" type="number" />
                 </div>
             </div>
 
@@ -57,9 +56,9 @@ export default function StoreForm({userId} : {userId: string}) {
 
             <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium">Logo Toko</label>
-                <Input type="file" name="logo" accept="image/*" required 
-                    className={`cursor-pointer ${fileError ? 'border-red-500' : ''}`} 
-                    onChange={handleFileChange}/>
+                <Input type="file" name="logo" accept="image/*" required
+                    className={`cursor-pointer ${fileError ? 'border-red-500' : ''}`}
+                    onChange={handleFileChange} />
                 {fileError ? (<p className="text-xs text-red-500">{fileError}</p>
                 ) : (
                     <p className="text-xs text-muted-foreground">
@@ -70,16 +69,16 @@ export default function StoreForm({userId} : {userId: string}) {
             </div>
 
             {/* Komponen Peta Interaktif */}
-            <LocationPicker 
-                onLocationChange={(lng, lat) => setCoordinates({ lng, lat })} 
+            <LocationPicker
+                onLocationChange={(lng, lat) => setCoordinates({ lng, lat })}
             />
 
             {/* Input tersembunyi untuk membawa state koordinat ke FormData */}
             <input type="hidden" name="latitude" value={coordinates.lat} />
             <input type="hidden" name="longitude" value={coordinates.lng} />
 
-            <Button type="submit" disabled={isSubmitting} className="w-full mt-4">
-                {isSubmitting ? 'Menyimpan...' : 'Simpan dan Buka Toko'}
+            <Button type="submit" disabled={isPending} className="w-full mt-4">
+                {isPending ? 'Menyimpan...' : 'Simpan dan Buka Toko'}
             </Button>
         </form>
     )

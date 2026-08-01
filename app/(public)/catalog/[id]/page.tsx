@@ -2,7 +2,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import PublicDetailProductSkeleton from "@/components/public/public-detail-product-skeleton"
+import PublicDetailProductSkeleton from "@/components/app/public-detail-product-skeleton"
 import { getPublicProduct } from "@/lib/actions/product.action"
 import { formatWhatsapp } from "@/lib/utils/format-whatsapp"
 import { ChevronLeft, MapPin, MessageCircle, Store } from "lucide-react"

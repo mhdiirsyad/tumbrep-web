@@ -47,7 +47,7 @@ export default async function MerchantLayout({
             <span className="font-medium">Beranda</span>
           </Link>
           
-          {store && (
+          {store && store.is_verified && (
             <Link href="/merchant/catalog" className="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition-colors">
               <Package className="w-5 h-5" />
               <span className="font-medium">Produk</span>
@@ -79,7 +79,7 @@ export default async function MerchantLayout({
             <span className="text-[10px] font-medium">Beranda</span>
           </Link>
           
-          {store && (
+          {store && store.is_verified && (
             <Link href="/merchant/catalog" className="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-blue-600 transition-colors active:bg-gray-50">
               <Package className="w-6 h-6 mb-1" />
               <span className="text-[10px] font-medium">Produk</span>

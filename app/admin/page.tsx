@@ -1,7 +1,5 @@
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { getAdminDashboardCounts } from "@/lib/actions/dashboard.action"
 import { ArrowRight, ChartColumn, MapPin, MountainSnow, Newspaper, Store, TriangleAlert } from "lucide-react"
 import Link from "next/link"

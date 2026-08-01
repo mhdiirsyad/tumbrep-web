@@ -10,7 +10,7 @@ export default async function ProfilePage() {
     const {isAuth, user} = await checkUserStore()
 
     if(!isAuth) {
-        redirect('/auth/login')
+        redirect('/auth/sign-in')
     }
 
     const {owner, store} = await getProfile()
