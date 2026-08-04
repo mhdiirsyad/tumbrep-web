@@ -2,7 +2,7 @@
 import { db } from "@/lib/db"
 import { checkUserStore } from "./store.action"
 import { product, store } from "@/lib/db/schema"
-import { and, desc, DrizzleError, eq, like } from "drizzle-orm"
+import { and, desc, DrizzleError, eq, ilike, like } from "drizzle-orm"
 import { uploadFile, deleteFile } from "../cloudinary"
 import { revalidatePath } from "next/cache"
 
@@ -207,7 +207,7 @@ export async function getPublicProductbyName(name: string) {
             store
         }).from(product)
         .innerJoin(store, eq(store.id, product.storeId))
-        .where(like(product.name, `%${name}%`)).orderBy(desc(product.createdAt))
+        .where(ilike(product.name, `%${name}%`)).orderBy(desc(product.createdAt))
 
         if(products.length === 0) return null
         return {success: true, products: products}

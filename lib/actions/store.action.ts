@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { uploadFile } from "../cloudinary";
 import { revalidatePath } from "next/cache";
 import { UploadApiErrorResponse } from "cloudinary";
+import { FILE_SIZE } from "../constants/file-size";
 
 export async function checkUserStore() {
     const supabase = await createClient()
@@ -100,4 +101,72 @@ export async function getProfile() {
     })
 
     return {success: true, owner, store}
+}
+
+export async function updateMerchant(formData: FormData) {
+    try {
+        const {isAuth, store: data, user} = await checkUserStore();
+        if(!isAuth || !store || !user) {
+            return {success: false, error: "Toko/akun tidak tersedia"}
+        }
+
+        const name = formData.get('name') as string
+        const whatsapp = formData.get('whatsapp') as string
+        const description = formData.get('description') as string
+        const lat = Number(formData.get('latitude'))
+        const lng = Number(formData.get('longitude'))
+        const logoFile = formData.get('logo') as File
+
+        if(
+            !name ||
+            !whatsapp ||
+            !description ||
+            !lat || !lng ||
+            logoFile.size === 0
+        ) {
+            throw new Error('Form tidak lengkap')
+        }
+
+        if(logoFile && logoFile.size > FILE_SIZE) {
+            throw new Error('Ukuran file lebih dari 1MB')
+        }
+
+        const hasNewImage = logoFile && logoFile.size > 0
+        let profile: string | undefined
+        let oldImageUrl: string | undefined
+
+        if(hasNewImage) {
+            const old = await db.query.store.findFirst({
+                columns: {
+                    profile: true
+                },
+                where: eq(store.userId, user.id)
+            })
+                oldImageUrl = old?.profile || undefined
+                const uploadResult = await uploadFile(logoFile, 'logo_umkm')
+                profile = uploadResult.secure_url
+
+        }
+
+        const [updated] = await db.update(store).set({
+            name,
+            whatsapp,
+            description,
+            ...(profile ? { profile } : {})
+        }).where(eq(store.userId, user.id)).returning({id: store.id})
+
+        await db.update(mapMarker).set({
+            storeId: updated.id,
+            category: 'umkm',
+            title: name,
+            lat,
+            long: lng
+        })
+
+        revalidatePath('/merchant/dashboard');
+        return {'success': true}
+    } catch (e) {
+        const err = e as Error
+        return {success: false, error: err.message}
+    }
 }

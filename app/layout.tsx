@@ -34,7 +34,12 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <Toaster />
+        <Toaster toastOptions={
+          {classNames: {
+            success: 'bg-green-500 text-white',
+            error: 'bg-red-500 text-white'
+          }}
+        }/>
       </body>
     </html>
   );

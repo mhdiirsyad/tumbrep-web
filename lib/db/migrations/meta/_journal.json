@@ -43,6 +43,13 @@
       "when": 1784949515860,
       "tag": "0005_strange_enchantress",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1785642869048,
+      "tag": "0006_lucky_silver_samurai",
+      "breakpoints": true
     }
   ]
 }

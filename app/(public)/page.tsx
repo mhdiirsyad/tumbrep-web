@@ -9,6 +9,8 @@ import { getPublicProducts } from "@/lib/actions/product.action";
 import ProductCard from "@/components/merchant/product-card";
 import DestinationCard from "@/components/app/destination-card";
 import { getDestinationsWithLocation } from "@/lib/actions/destination.action";
+import { getAllPotensi } from "@/lib/actions/potensi.action";
+import PotensiCard from "@/components/app/potensi/potensi-card";
 
 /** Icon per kategori statistik — fallback ChartColumn */
 const STATISTIC_ICONS: Record<string, React.ReactNode> = {
@@ -20,11 +22,12 @@ const STATISTIC_ICONS: Record<string, React.ReactNode> = {
 }
 
 export default async function Home() {
-  const [{ data: latestArticles }, { data: statistics }, { products }, { data: destinations }] = await Promise.all([
+  const [{ data: latestArticles }, { data: statistics }, { products }, { data: destinations }, { potensi }] = await Promise.all([
     getPublicArticles(3),
     getLatestStatistics(),
     getPublicProducts(),
     getDestinationsWithLocation(),
+    getAllPotensi("")
   ])
   const statisticYear = statistics?.[0]?.year
   return (
@@ -102,7 +105,27 @@ export default async function Home() {
             </div>
           )}
         </section>
-        {/* Potensial Section */}
+        {/* Potensi Section */}
+        <section className="w-full px-margin-mobile py-stack-lg bg-surface">
+          <div className="flex items-center justify-between mb-stack-md">
+            <h2 className="text-2xl font-bold text-primary">Potensi Desa</h2>
+            <Link className="lg text-secondary hover:underline flex items-center" href="/catalog">
+              Lihat Semua <ArrowRight className="w-4 h-4 ml-1" />
+            </Link>
+          </div>
+          {(!potensi || potensi.length === 0) ? (
+            <p className="font-body-md text-body-md text-on-surface-variant">Belum ada Produk UMKM desa.</p>
+          ) : (
+            <div className="flex flex-row overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
+                {potensi.slice(0, 6).map((potensi) => (
+                <div key={potensi.id} className="snap-center shrink-0 min-w-62.5 md:min-w-70">
+                  <PotensiCard potensi={potensi} isAdmin={false} />
+                </div>
+              ))}
+            </div> 
+          )}
+        </section>
+        {/* UMKM Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface">
           <div className="flex items-center justify-between mb-stack-md">
             <h2 className="text-2xl font-bold text-primary">UMKM Desa</h2>
