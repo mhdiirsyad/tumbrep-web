@@ -82,15 +82,14 @@ export default async function Home() {
             </div>
           </div>
           <div className="mt-stack-lg w-full">
-            <iframe src="https://drive.google.com/file/d/148n05UldjKRYBbalOnxYryhytb6OdP97/preview"
-            title="Profile"
-            allowFullScreen
-            className="w-full aspect-video rounded-xl shadow-sm border border-outline-variant"
-          />
+            <iframe
+              src="https://www.youtube.com/embed/zF_t4tP4ngQ?si=a8P4b45mR-Z-YhN6"
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin" allowFullScreen 
+              className="w-full max-w-[560] aspect-video rounded-xl shadow-sm border border-outline-variant"
+            />
           </div>
-        </section>
-        <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-lowest">
-          {/* <iframe src="https://drive.google.com/file/d/1eCN91Y78tMjTk-fKiwEjsN_qpWE-kJTh/preview" width="640" height="480"></iframe> */}
         </section>
         {/* Statistik Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-lowest">
@@ -127,12 +126,12 @@ export default async function Home() {
             <p className="font-body-md text-body-md text-on-surface-variant">Belum ada Produk UMKM desa.</p>
           ) : (
             <div className="flex flex-row overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
-                {potensi.slice(0, 6).map((potensi) => (
+              {potensi.slice(0, 6).map((potensi) => (
                 <div key={potensi.id} className="snap-center shrink-0 min-w-62.5 md:min-w-70">
                   <PotensiCard potensi={potensi} isAdmin={false} />
                 </div>
               ))}
-            </div> 
+            </div>
           )}
         </section>
         {/* UMKM Section */}
@@ -147,12 +146,12 @@ export default async function Home() {
             <p className="font-body-md text-body-md text-on-surface-variant">Belum ada Produk UMKM desa.</p>
           ) : (
             <div className="flex flex-row overflow-x-auto gap-stack-md pb-stack-md snap-x snap-mandatory -mx-margin-mobile px-margin-mobile scrollbar-none">
-                {products.slice(0, 6).map((product) => (
+              {products.slice(0, 6).map((product) => (
                 <div key={product.product.id} className="snap-center shrink-0 min-w-62.5 md:min-w-70">
                   <ProductCard product={product.product} store={product.store} isAuth={false} />
                 </div>
               ))}
-            </div> 
+            </div>
           )}
         </section>
         {/* Wisata Section */}
@@ -216,12 +215,8 @@ export default async function Home() {
         <div>
           <div className="font-headline-md text-headline-md font-bold text-primary mb-stack-sm">Desa Tumbrep</div>
           <p className="font-body-md text-body-md text-on-surface mb-stack-md">Pemerintah Desa Tumbrep. Melayani dengan Amanah.</p>
-          <p className="font-label-lg text-label-lg text-on-surface-variant">© 2024 Pemerintah Desa Tumbrep.</p>
         </div>
         <div className="flex flex-col gap-unit">
-          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Jam Operasional: 08:00 - 16:00</Link>
-          {/* <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Lokasi Kantor</Link>
-          <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Kontak Darurat</Link> */}
           <Link className="font-body-md text-body-md text-on-surface-variant hover:text-primary underline transition-all duration-200" href="/map">Peta Desa</Link>
         </div>
       </footer>
