@@ -25,7 +25,7 @@ export default async function AdminDestinationPage() {
             ) : (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {(destinations as DestinationWithLocation[]).map((dest) => (
-                        <DestinationCard key={dest.id} destination={dest} />
+                        <DestinationCard key={dest.id} destination={dest} isAdmin={true} />
                     ))}
                 </div>
             )}

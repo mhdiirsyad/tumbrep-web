@@ -81,6 +81,16 @@ export default async function Home() {
               </div>
             </div>
           </div>
+          <div className="mt-stack-lg w-full">
+            <iframe src="https://drive.google.com/file/d/148n05UldjKRYBbalOnxYryhytb6OdP97/preview"
+            title="Profile"
+            allowFullScreen
+            className="w-full aspect-video rounded-xl shadow-sm border border-outline-variant"
+          />
+          </div>
+        </section>
+        <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-lowest">
+          {/* <iframe src="https://drive.google.com/file/d/1eCN91Y78tMjTk-fKiwEjsN_qpWE-kJTh/preview" width="640" height="480"></iframe> */}
         </section>
         {/* Statistik Section */}
         <section className="w-full px-margin-mobile py-stack-lg bg-surface-container-lowest">
