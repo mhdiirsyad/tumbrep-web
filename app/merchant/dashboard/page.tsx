@@ -51,20 +51,6 @@ export default async function MerchantDashboardPage() {
                 <h1 className="text-2xl font-bold">Selamat Datang, {user?.user_metadata?.full_name || 'Merchant'}!</h1>
                 <p className="text-muted-foreground mt-1">Kelola toko dan produk Anda dengan mudah melalui dashboard ini.</p>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
-                <StatisticCard
-                    title={{ label: "Katalog Aktif", style: "text-primary" }}
-                    value={totalProducts}
-                    icon={<Box className="w-8 h-8 text-primary" />}
-                    style="border-primary bg-primary/10"
-                />
-                <StatisticCard
-                    title={{ label: "Katalog Nonaktif", style: "text-error" }}
-                    value={totalProducts}
-                    icon={<Box className="w-8 h-8 text-error" />}
-                    style="border-error bg-error/10"
-                />
-            </div>
             <div>
                 <div className="flex items-center justify-between mt-8 mb-4">
                     <h2 className="text-2xl font-bold mt-4 mb-4">Produk Terbaru</h2>
@@ -83,11 +69,9 @@ export default async function MerchantDashboardPage() {
                     </div>
                 ) : (
                     /* Grid Produk menggunakan Card Style */
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-6">
                         {products.slice(0,5).map((product) => (
                             <ProductCard product={product} key={product.id} isAuth={true} role="merchant" />
-                            // <Link href={`/merchant/catalog/${product.id}`} key={product.id}>
-                            // </Link>
                         ))}
                     </div>
                 )}

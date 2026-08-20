@@ -31,7 +31,7 @@ export default async function CatalogProdukPage() {
     
       {/* Empty State jika belum ada produk */}
       {products.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-12 bg-white rounded-xl border border-dashed border-gray-300 text-center">
+        <div className="flex items-center justify-center p-12 bg-white rounded-xl border border-dashed border-gray-300 text-center">
           <PackageOpen className="w-16 h-16 text-gray-300 mb-4" />
           <h3 className="text-lg font-semibold">Belum ada produk</h3>
           <p className="text-gray-500 max-w-sm mt-2 mb-6">

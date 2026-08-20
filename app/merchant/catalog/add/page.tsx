@@ -5,10 +5,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function AddProductPage() {
-    const {isAuth, store} = await checkUserStore();
+    const { isAuth, store } = await checkUserStore();
 
-    if(!isAuth) redirect('/auth/sign-in')
-    if(!store) redirect('/merchant/dashboard')
+    if (!isAuth) redirect('/auth/sign-in')
+    if (!store) redirect('/merchant/dashboard')
     if (!store.is_verified) {
         return (
             <div className="max-w-2xl mx-auto p-4">
@@ -17,7 +17,7 @@ export default async function AddProductPage() {
                     <p className="text-red-700 mb-4">
                         Toko Anda belum diverifikasi. Silakan hubungi admin untuk memverifikasi toko Anda sebelum menambah produk.
                     </p>
-                    <Link 
+                    <Link
                         href="/merchant/dashboard"
                         className="inline-block mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                     >
@@ -32,15 +32,15 @@ export default async function AddProductPage() {
         <div className="max-w-2xl mx-auto">
             {/* Header dengan tombol kembali */}
             <div className="flex items-center gap-3 mb-6">
-                <Link 
-                href="/merchant/catalog" 
-                className="p-2 bg-white border rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
+                <Link
+                    href="/merchant/catalog"
+                    className="p-2 bg-white border rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
                 >
-                <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-5 h-5" />
                 </Link>
                 <div>
-                <h1 className="text-xl font-bold">Tambah Produk Baru</h1>
-                <p className="text-sm text-muted-foreground">Masukkan detail barang atau jasa Anda.</p>
+                    <h1 className="text-xl font-bold">Tambah Produk Baru</h1>
+                    <p className="text-sm text-muted-foreground">Masukkan detail barang atau jasa Anda.</p>
                 </div>
             </div>
 

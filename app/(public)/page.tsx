@@ -118,7 +118,7 @@ export default async function Home() {
         <section className="w-full px-margin-mobile py-stack-lg bg-surface">
           <div className="flex items-center justify-between mb-stack-md">
             <h2 className="text-2xl font-bold text-primary">Potensi Desa</h2>
-            <Link className="lg text-secondary hover:underline flex items-center" href="/catalog">
+            <Link className="lg text-secondary hover:underline flex items-center" href="/potensi">
               Lihat Semua <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
           </div>
